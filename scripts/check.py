@@ -1,0 +1,328 @@
+# -*- coding: utf-8 -*-
+"""校验 study.data.json 的完整性与可渲染性（schema 2 兼容 v1）。
+
+用法：python check.py --data 云计算/study.data.json
+退出码：0 通过（可能有警告），2 有错误。
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img"}
+SCREEN_TYPES = {"hook", "concept", "example", "check", "summary"}
+TAGS = {"必背", "对比", "机制", "应用", "易错", "计算"}
+WEIGHTS = {"高", "中", "低"}
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]*$")
+
+
+def _text(v) -> bool:
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _obj(v) -> bool:
+    return isinstance(v, dict)
+
+
+def validate(data: dict) -> tuple[list[str], list[str]]:
+    errors, warnings = [], []
+    if not isinstance(data, dict):
+        return ["根节点必须是对象"], warnings
+
+    if not _text(data.get("course")):
+        errors.append("course 不能为空")
+    chapters = data.get("chapters")
+    if not isinstance(chapters, list) or not chapters:
+        return errors + ["chapters 必须是非空数组"], warnings
+
+    meta = data.get("meta")
+    if meta is not None and not _obj(meta):
+        errors.append("meta 必须是对象")
+    exam = (meta or {}).get("exam") if _obj(meta) else None
+    if exam is not None:
+        if not _obj(exam):
+            errors.append("meta.exam 必须是对象")
+        else:
+            for key in ("date", "dateLabel", "dateNote", "format", "types", "scope", "excluded", "grading", "advice"):
+                if key in exam and not _text(exam[key]):
+                    warnings.append(f"meta.exam.{key} 为空")
+            if exam.get("date") and not re.match(r"^\d{4}-\d{2}-\d{2}$", str(exam.get("date"))):
+                warnings.append("meta.exam.date 建议用 YYYY-MM-DD")
+
+    seen_ch, seen_sec, seen_card = set(), set(), set()
+    sec_map = {}
+    for ci, ch in enumerate(chapters):
+        if not _obj(ch):
+            errors.append(f"chapters[{ci}] 必须是对象")
+            continue
+        for s in ch.get("sections", []) or []:
+            if _obj(s) and _text(s.get("id")):
+                sec_map[s["id"]] = (ch, s)
+
+    for ci, ch in enumerate(chapters):
+        p = f"chapters[{ci}]"
+        if not _obj(ch):
+            errors.append(f"{p} 必须是对象")
+            continue
+        cid = ch.get("id")
+        if not _text(cid) or not ID_RE.match(cid):
+            errors.append(f"{p}.id 必须是以字母开头的英文 id")
+        elif cid in seen_ch:
+            errors.append(f"{p}.id 重复：{cid}")
+        else:
+            seen_ch.add(cid)
+        if not _text(ch.get("title")):
+            errors.append(f"{p}.title 不能为空")
+        if not isinstance(ch.get("num"), int):
+            errors.append(f"{p}.num 必须是整数")
+        if not _text(ch.get("lead")):
+            warnings.append(f"{p} 缺少 lead：讲义章节顶部不会出现“这章考什么”的导语")
+        if "weight" in ch and ch.get("weight") not in WEIGHTS:
+            warnings.append(f"{p}.weight 建议为 高/中/低：{ch.get('weight')}")
+
+        secs = ch.get("sections", [])
+        if not isinstance(secs, list):
+            errors.append(f"{p}.sections 必须是数组")
+            secs = []
+        if not secs:
+            warnings.append(f"{p} 没有讲义小节（sections），讲义视图该章会只剩导语")
+        for si, s in enumerate(secs):
+            sp = f"{p}.sections[{si}]"
+            if not _obj(s):
+                errors.append(f"{sp} 必须是对象")
+                continue
+            sid = s.get("id")
+            if not _text(sid) or not ID_RE.match(sid):
+                errors.append(f"{sp}.id 必须是以字母开头的英文 id")
+            elif sid in seen_sec:
+                errors.append(f"{sp}.id 重复：{sid}")
+            else:
+                seen_sec.add(sid)
+            if not _text(s.get("title")):
+                errors.append(f"{sp}.title 不能为空")
+            for key in ("summary", "src"):
+                if key in s and not _text(s.get(key)):
+                    warnings.append(f"{sp}.{key} 为空")
+            if "summary" not in s:
+                warnings.append(f"{sp} 缺少 summary：节首不会出现一句话结论")
+            if "src" not in s:
+                warnings.append(f"{sp} 缺少 src：节末不会显示出处")
+            card_ids = s.get("cardIds")
+            if card_ids is not None:
+                if not isinstance(card_ids, list) or any(not _text(x) for x in card_ids):
+                    errors.append(f"{sp}.cardIds 必须是文本数组")
+                else:
+                    for kid in card_ids:
+                        if not ID_RE.match(kid):
+                            errors.append(f"{sp}.cardIds 非法 id：{kid}")
+            blocks = s.get("blocks")
+            if not isinstance(blocks, list) or not blocks:
+                errors.append(f"{sp}.blocks 必须是非空数组")
+                continue
+            for bi, b in enumerate(blocks):
+                bp = f"{sp}.blocks[{bi}]"
+                if not _obj(b):
+                    errors.append(f"{bp} 必须是对象")
+                    continue
+                t = b.get("t")
+                if t not in BLOCK_TYPES:
+                    errors.append(f"{bp}.t 不支持：{t}（可选 {sorted(BLOCK_TYPES)}）")
+                    continue
+                if t in ("p", "def", "quote", "trap", "exam", "svg") and not _text(b.get("x")):
+                    errors.append(f"{bp}.x 不能为空")
+                if t == "img":
+                    if not _text(b.get("src")):
+                        errors.append(f"{bp}.src 不能为空（相对路径）")
+                    elif b["src"].startswith(("http://", "https://")):
+                        errors.append(f"{bp}.src 不允许外链")
+                if t == "svg":
+                    raw = b.get("x") or ""
+                    if "<script" in raw.lower() or re.search(r"\son\w+\s*=", raw, re.I):
+                        errors.append(f"{bp}.svg 含脚本或事件属性")
+                if t == "exam" and b.get("tag") not in TAGS:
+                    warnings.append(f"{bp}.tag 不是标准标签：{b.get('tag')}")
+                if t in ("ul", "ol") and not (isinstance(b.get("items"), list) and b["items"]):
+                    errors.append(f"{bp}.items 必须是非空数组")
+                if t == "kv":
+                    items = b.get("items")
+                    if not isinstance(items, list) or not items or any(
+                        not (isinstance(x, dict) and _text(x.get("k")) and _text(x.get("v"))) for x in items
+                    ):
+                        errors.append(f"{bp}.items 必须是非空 {{k,v}} 数组")
+                if t == "table":
+                    head, rows = b.get("head"), b.get("rows")
+                    if not isinstance(head, list) or not head:
+                        errors.append(f"{bp}.head 必须是非空数组")
+                    if not isinstance(rows, list) or not rows:
+                        errors.append(f"{bp}.rows 必须是非空数组")
+                    elif isinstance(head, list):
+                        for ri, row in enumerate(rows):
+                            if not isinstance(row, list) or len(row) != len(head):
+                                errors.append(f"{bp}.rows[{ri}] 列数与 head 不一致")
+
+        cards = ch.get("cards", [])
+        if not isinstance(cards, list):
+            errors.append(f"{p}.cards 必须是数组")
+            cards = []
+        if not cards:
+            warnings.append(f"{p} 没有考点卡片，卡片视图该章为空")
+        for ki, k in enumerate(cards):
+            kp = f"{p}.cards[{ki}]"
+            if not _obj(k):
+                errors.append(f"{kp} 必须是对象")
+                continue
+            kid = k.get("id")
+            if not _text(kid) or not ID_RE.match(kid):
+                errors.append(f"{kp}.id 必须是英文/数字 id，如 1-01")
+            elif kid in seen_card:
+                errors.append(f"{kp}.id 重复：{kid}")
+            else:
+                seen_card.add(kid)
+            if not _text(k.get("q")):
+                errors.append(f"{kp}.q 不能为空")
+            if not (isinstance(k.get("a"), list) and k["a"] and all(_text(x) for x in k["a"])):
+                errors.append(f"{kp}.a 必须是非空文本数组")
+            if k.get("tag") not in TAGS:
+                errors.append(f"{kp}.tag 必须是 {sorted(TAGS)} 之一")
+            if not _text(k.get("src")):
+                errors.append(f"{kp}.src 不能为空（出处）")
+            if not isinstance(k.get("hot"), bool):
+                warnings.append(f"{kp}.hot 建议显式写 true/false")
+            if "optional" in k and not isinstance(k.get("optional"), bool):
+                warnings.append(f"{kp}.optional 建议 true/false")
+            if "secId" in k:
+                sid = k.get("secId")
+                if not _text(sid) or not ID_RE.match(sid):
+                    errors.append(f"{kp}.secId 非法：{sid}")
+                elif sid not in sec_map:
+                    errors.append(f"{kp}.secId 指向不存在的小节：{sid}")
+                else:
+                    sch, s = sec_map[sid]
+                    if sch.get("id") != cid:
+                        warnings.append(f"{kp}.secId 指向其他章的小节：{sid}")
+                    card_ids = s.get("cardIds")
+                    if isinstance(card_ids, list) and k["id"] not in card_ids:
+                        warnings.append(f"{kp}.secId={sid} 但该节 cardIds 未包含 {k['id']}")
+            if "table" in k:
+                tb = k["table"]
+                if not isinstance(tb, dict) or not isinstance(tb.get("head"), list) or not tb["head"]:
+                    errors.append(f"{kp}.table.head 必须是非空数组")
+                elif not isinstance(tb.get("rows"), list) or not tb["rows"]:
+                    errors.append(f"{kp}.table.rows 必须是非空数组")
+                else:
+                    for ri, row in enumerate(tb["rows"]):
+                        if not isinstance(row, list) or len(row) != len(tb["head"]):
+                            errors.append(f"{kp}.table.rows[{ri}] 列数与 head 不一致")
+
+        lessons = ch.get("lessons", [])
+        if not isinstance(lessons, list):
+            errors.append(f"{p}.lessons 必须是数组")
+            lessons = []
+        for li, l in enumerate(lessons):
+            lp = f"{p}.lessons[{li}]"
+            if not _obj(l):
+                errors.append(f"{lp} 必须是对象")
+                continue
+            if not _text(l.get("id")) or not ID_RE.match(l["id"]):
+                errors.append(f"{lp}.id 必须是以字母开头的英文 id")
+            if not _text(l.get("title")):
+                errors.append(f"{lp}.title 不能为空")
+            if "secId" in l:
+                sid = l.get("secId")
+                if not _text(sid) or sid not in sec_map:
+                    warnings.append(f"{lp}.secId 指向不存在的小节：{sid}")
+            screens = l.get("screens")
+            if not isinstance(screens, list) or not screens:
+                errors.append(f"{lp}.screens 必须是非空数组")
+                continue
+            for si, s in enumerate(screens):
+                sp = f"{lp}.screens[{si}]"
+                if not _obj(s):
+                    errors.append(f"{sp} 必须是对象")
+                    continue
+                if s.get("type") not in SCREEN_TYPES:
+                    errors.append(f"{sp}.type 不支持：{s.get('type')}（可选 {sorted(SCREEN_TYPES)}）")
+                if not _text(s.get("title")):
+                    errors.append(f"{sp}.title 不能为空")
+                has_quiz = isinstance(s.get("quiz"), dict) and s["quiz"].get("questions")
+                if not has_quiz and not (isinstance(s.get("body"), list) and s["body"]):
+                    errors.append(f"{sp}.body 必须是非空文本数组（或提供 quiz）")
+                if "quiz" in s:
+                    quiz = s["quiz"]
+                    qs = quiz.get("questions") if isinstance(quiz, dict) else None
+                    if not isinstance(qs, list) or not qs:
+                        errors.append(f"{sp}.quiz.questions 必须是非空数组")
+                    else:
+                        for qi, q in enumerate(qs):
+                            qp = f"{sp}.quiz.questions[{qi}]"
+                            if not _text(q.get("q")):
+                                errors.append(f"{qp}.q 不能为空")
+                            opts = q.get("options")
+                            if not isinstance(opts, list) or len(opts) < 2:
+                                errors.append(f"{qp}.options 至少两项")
+                            ans = q.get("answer")
+                            if not isinstance(ans, int) or not (0 <= ans < len(opts or [])):
+                                errors.append(f"{qp}.answer 必须是有效选项下标")
+
+    # 卡片与小节双向一致性
+    all_cards = {k.get("id") for ch in chapters for k in (ch.get("cards") or []) if _obj(k)}
+    for ch in chapters:
+        for s in ch.get("sections", []) or []:
+            for kid in (s.get("cardIds") or []):
+                if kid not in all_cards:
+                    errors.append(f"{s.get('id')}.cardIds 指向不存在的卡片：{kid}")
+
+    for ci, c in enumerate(data.get("conflicts", []) or []):
+        cp = f"conflicts[{ci}]"
+        for key in ("topic", "slides", "notes", "conclusion"):
+            if not _text(c.get(key)):
+                errors.append(f"{cp}.{key} 不能为空")
+        if c.get("chId") and c["chId"] not in seen_ch:
+            errors.append(f"{cp}.chId 指向不存在的章节：{c['chId']}")
+        if not c.get("chId"):
+            warnings.append(f"{cp} 未指定 chId，讲义里不会出现这条口径提醒")
+
+    return errors, warnings
+
+
+def stats(data: dict) -> dict:
+    chs = data.get("chapters", [])
+    cards = [k for c in chs for k in c.get("cards", [])]
+    return {
+        "chapters": len(chs),
+        "sections": sum(len(c.get("sections", [])) for c in chs),
+        "cards": len(cards),
+        "hot": sum(1 for k in cards if k.get("hot")),
+        "optional": sum(1 for k in cards if k.get("optional")),
+        "summaries": sum(1 for c in chs for s in c.get("sections", []) if s.get("summary")),
+        "svgs": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "svg"),
+        "imgs": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "img"),
+        "lessons": sum(len(c.get("lessons", [])) for c in chs),
+        "screens": sum(len(l.get("screens", [])) for c in chs for l in c.get("lessons", [])),
+        "conflicts": len(data.get("conflicts", []) or []),
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="validate study data json")
+    ap.add_argument("--data", type=Path, required=True)
+    a = ap.parse_args()
+    try:
+        data = json.loads(a.data.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"读取失败：{exc}", file=sys.stderr)
+        sys.exit(2)
+    errors, warnings = validate(data)
+    for w in warnings:
+        print("警告：" + w)
+    for e in errors:
+        print("错误：" + e)
+    if errors:
+        sys.exit(2)
+    print(json.dumps(stats(data), ensure_ascii=False, indent=2))
+    print("校验通过")
+
+
+if __name__ == "__main__":
+    main()
