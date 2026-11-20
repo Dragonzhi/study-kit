@@ -207,6 +207,13 @@ td{color:var(--body)}
 .card-toolbar{position:sticky;top:64px;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .toolbar-in{max-width:960px;margin:0 auto;padding:12px 24px 10px}
 .toolbar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-context{display:none;padding:2px 0 6px}
+.card-context.on{display:block}
+.back-doc{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 6px;margin-left:-6px;border-radius:4px;font-size:12.5px;color:var(--muted);text-decoration:none;overflow:hidden}
+.back-doc:hover{background:var(--canvas);color:var(--ink)}
+.back-doc .icon{width:14px;height:14px;flex:0 0 auto}
+.back-doc b{font-weight:500;color:var(--ink);flex:0 0 auto}
+.back-doc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .search{position:relative;flex:1 1 260px;min-width:180px}
 .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;fill:var(--faint)}
 .search input{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--ink);background:#fff;outline:none}
@@ -612,6 +619,7 @@ td{color:var(--body)}
   <section class="view" id="view-card" role="tabpanel" aria-labelledby="tab-card" tabindex="-1" hidden>
     <div class="card-toolbar">
       <div class="toolbar-in">
+        <div class="card-context" id="cardContext"></div>
         <div class="toolbar-row">
           <label class="search" for="cardSearch">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
@@ -870,6 +878,48 @@ function promptCard(k){
 let current = {view: 'home'};
 let lastHash = null;
 let lastDocCh = null;
+let docPos = null, currentDocCh = null, currentDocSec = '', pendingDocY = null, docYTimer = null;
+
+function docPosKey(){ return 'study-kit:v2:doc:' + (D.course || 'course'); }
+function loadDocPos(){
+  try {
+    const raw = sessionStorage.getItem(docPosKey());
+    if(!raw) return;
+    const v = JSON.parse(raw);
+    if(v && v.ch && CH_BY_ID[v.ch]){ if(v.sec && !SEC_BY_ID[v.sec]) v.sec = ''; docPos = v; }
+  } catch(e){}
+}
+function saveDocPos(){
+  try { if(docPos) sessionStorage.setItem(docPosKey(), JSON.stringify(docPos)); } catch(e){}
+}
+function docHash(ch, sec){ return '#/doc/' + encodeURIComponent(ch) + (sec ? '/' + encodeURIComponent(sec) : ''); }
+function sectionAt(){
+  const secs = $$('.sec', $('#docBody'));
+  let id = '';
+  secs.forEach(function(el){ if(el.getBoundingClientRect().top <= 140) id = el.id; });
+  return id || (secs[0] ? secs[0].id : '');
+}
+function rememberDocNow(){
+  if(current.view !== 'doc' || !currentDocCh) return;
+  docPos = {ch: currentDocCh, sec: sectionAt() || currentDocSec || '', y: Math.max(0, Math.round(window.scrollY)), at: Date.now()};
+  saveDocPos();
+}
+function markDocY(){
+  clearTimeout(docYTimer);
+  docYTimer = setTimeout(rememberDocNow, 220);
+}
+function goDoc(ch, sec, restoreY){
+  if(!CH_BY_ID[ch]) return;
+  const same = docPos && docPos.ch === ch && (docPos.sec || '') === (sec || '');
+  pendingDocY = (restoreY && same && sec) ? docPos.y : null;
+  navigate(docHash(ch, sec), false);
+}
+function docReturnY(href){
+  const m = /^#\/doc\/([^/?#]+)(?:\/([^/?#]+))?/.exec(href || '');
+  if(!m || !docPos) return null;
+  if(docPos.ch === decodeURIComponent(m[1]) && (docPos.sec || '') === decodeURIComponent(m[2] || '')) return docPos.y;
+  return null;
+}
 
 function parseRoute(){
   const raw = (location.hash || '').replace(/^#\/?/, '');
@@ -905,6 +955,8 @@ function renderRoute(force){
 }
 function showView(name){
   const changed = current.view !== name;
+  if(changed && current.view === 'doc') rememberDocNow();
+  if(changed && name !== 'doc') pendingDocY = null;
   current.view = name;
   ['home','doc','card','micro'].forEach(function(v){
     const el = document.getElementById('view-' + v);
@@ -938,7 +990,10 @@ function initHeader(){
   const foot = $('#foot');
   if(foot) foot.textContent = D.footer || '内容依据课件与课堂笔记整理；未核实的范围见页面说明。';
   $$('.tab').forEach(function(t){
-    t.addEventListener('click', function(){ navigate('#/' + t.dataset.view, false); });
+    t.addEventListener('click', function(){
+      if(t.dataset.view === 'doc' && docPos && CH_BY_ID[docPos.ch]){ goDoc(docPos.ch, docPos.sec, true); return; }
+      navigate('#/' + t.dataset.view, false);
+    });
   });
   const tabs = $('.view-tabs');
   if(tabs){
@@ -1181,6 +1236,9 @@ function renderDoc(chId, secId){
   if(!ch) return;
   const changed = lastDocCh !== ch.id;
   lastDocCh = ch.id;
+  currentDocCh = ch.id;
+  if(secId) currentDocSec = secId;
+  else if(changed) currentDocSec = '';
   const nav = $('#docNav');
   const body = $('#docBody');
   if(nav) nav.innerHTML = docNavHTML(ch.id, secId);
@@ -1191,11 +1249,18 @@ function renderDoc(chId, secId){
   setupSpy();
   if(secId){
     requestAnimationFrame(function(){
-      scrollToSec(secId);
+      const y = pendingDocY;
+      pendingDocY = null;
+      if(y != null && docPos && docPos.ch === ch.id && (docPos.sec || '') === secId){
+        window.scrollTo({top: y, behavior: 'instant'});
+      } else {
+        scrollToSec(secId);
+      }
       setActiveSec(secId);
     });
-  } else if(changed){
-    window.scrollTo({top: 0, behavior: 'instant'});
+  } else {
+    pendingDocY = null;
+    if(changed) window.scrollTo({top: 0, behavior: 'instant'});
   }
 }
 function bindDoc(ch){
@@ -1240,6 +1305,7 @@ function setActiveSec(id){
     if(on) current = a;
   });
   const s = SEC_BY_ID[id];
+  if(s) currentDocSec = id;
   const now = $('#docMobile .now');
   if(now && s) now.textContent = '第 ' + s.chNum + ' 章 · ' + s.title;
   const nav = $('#docNav');
@@ -1369,8 +1435,24 @@ function renderChips(){
   const chost = $('#cardChips');
   if(chost) chost.innerHTML = chips;
 }
+function renderCardContext(){
+  const host = $('#cardContext');
+  if(!host) return;
+  let href = '', label = '';
+  if(CF.sec && SEC_BY_ID[CF.sec]){
+    const s = SEC_BY_ID[CF.sec], ch = CH_BY_ID[s.chId];
+    if(ch){ href = docHash(ch.id, s.id); label = '第 ' + ch.num + ' 章 · ' + ch.title; }
+  } else if(CF.ch !== 'all' && CH_BY_ID[CF.ch]){
+    const ch = CH_BY_ID[CF.ch];
+    href = docHash(ch.id, ''); label = '第 ' + ch.num + ' 章 · ' + ch.title;
+  }
+  if(!href){ host.classList.remove('on'); host.innerHTML = ''; return; }
+  host.classList.add('on');
+  host.innerHTML = '<a class="back-doc" href="' + href + '" data-doc-return aria-label="返回讲义：' + esc(label) + '">' + iconHTML('arrow-left') + '<b>返回讲义</b><span>' + esc(label) + '</span></a>';
+}
 function renderCards(){
   renderChips();
+  renderCardContext();
   const tb = $('.card-toolbar');
   if(tb) tb.classList.toggle('flash-on', CF.mode === 'flash');
   const list = filteredCards();
@@ -2014,6 +2096,16 @@ function bindGlobal(){
   const lb = $('#lightbox');
   if(lb) lb.addEventListener('click', function(e){ if(e.target === lb) closeLightbox(); });
   document.addEventListener('keydown', globalKey);
+  document.addEventListener('click', function(e){
+    const a = e.target.closest && e.target.closest('a[data-doc-return]');
+    if(!a) return;
+    const y = docReturnY(a.getAttribute('href'));
+    if(y != null) pendingDocY = y;
+  });
+  window.addEventListener('scroll', function(){
+    if(current.view !== 'doc' || !currentDocCh) return;
+    markDocY();
+  }, {passive: true});
   window.addEventListener('hashchange', function(){ renderRoute(); });
   window.addEventListener('beforeprint', onBeforePrint);
   window.addEventListener('afterprint', onAfterPrint);
@@ -2024,6 +2116,7 @@ function boot(){
   initCardToolbar();
   bindGlobal();
   updateProgress();
+  loadDocPos();
   if(!location.hash) replaceHashSilent('#/home');
   renderRoute(true);
 }

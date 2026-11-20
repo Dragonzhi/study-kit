@@ -87,6 +87,8 @@ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
 | 按钮 | 白底 1px 边框、6px 圆角、12.5px；主按钮蓝底白字；hover 只变边框/底色 |
 | 视图切换（列表/闪卡） | `.seg` 两段按钮；选中深底白字。点击后必须同时更新 `.on` 与 `aria-pressed`，并让新视图在 180ms 内淡入；禁止只换内容不换高亮 |
 | 交互反馈 | 可点元素 hover 变浅底（canvas）、`:active` 加深；过渡 ≤180ms；`prefers-reduced-motion` 下关闭动画 |
+| 卡片页返回 | 从「本节 N 张卡」或章筛选进入卡片页后，筛选区顶部出现「← 返回讲义 · 第 N 章 · 章名」；点击回到原节并恢复离开时的滚动位置 |
+| 讲义位置记忆 | tab 讲义 回到上次阅读的章/节/滚动位置（sessionStorage 按课程隔离）；返回条与 tab 共用这一份记忆 |
 | 标签 | 11px、3px 圆角、纯色底；必背/对比/机制/应用/易错/计算/高频/拓展 |
 
 ## 5. 响应式
