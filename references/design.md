@@ -85,6 +85,8 @@ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
 | 闪卡 | 720 宽，题干 23/700；答案区顶部 1px 线；评分按钮 12.5 |
 | 搜索 | 遮罩 + 680 宽弹层；结果按讲义/卡片/微课分组；主色左侧 2px 高亮 |
 | 按钮 | 白底 1px 边框、6px 圆角、12.5px；主按钮蓝底白字；hover 只变边框/底色 |
+| 视图切换（列表/闪卡） | `.seg` 两段按钮；选中深底白字。点击后必须同时更新 `.on` 与 `aria-pressed`，并让新视图在 180ms 内淡入；禁止只换内容不换高亮 |
+| 交互反馈 | 可点元素 hover 变浅底（canvas）、`:active` 加深；过渡 ≤180ms；`prefers-reduced-motion` 下关闭动画 |
 | 标签 | 11px、3px 圆角、纯色底；必背/对比/机制/应用/易错/计算/高频/拓展 |
 
 ## 5. 响应式

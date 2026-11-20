@@ -212,9 +212,14 @@ td{color:var(--body)}
 .search input{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--ink);background:#fff;outline:none}
 .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:0 0 auto}
-.seg button{border:0;background:#fff;padding:8px 12px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.seg button{border:0;background:#fff;padding:8px 12px;font-size:12.5px;color:var(--muted);cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .seg button+button{border-left:1px solid var(--line)}
-.seg button.on{background:var(--ink);color:#fff;font-weight:500}
+.seg button:not(.on):hover{background:var(--canvas);color:var(--ink)}
+.seg button:not(.on):active{background:var(--line);color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff;font-weight:500;cursor:default}
+@keyframes modeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card-list.mode-in{animation:modeIn .18s ease-out}
+@media (prefers-reduced-motion:reduce){.card-list.mode-in{animation:none}}
 .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 12px;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .btn:hover{color:var(--ink);border-color:var(--line2);background:var(--canvas)}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -1484,8 +1489,18 @@ function initCardToolbar(){
   });
   $('#cardTag').addEventListener('change', function(e){ CF.tag = e.target.value; CF.card = ''; updateCardHash(); renderCards(); });
   $('#onlyExam').addEventListener('change', function(e){ CF.onlyExam = e.target.checked; CF.card = ''; updateCardHash(); renderCards(); });
-  $('#modeList').addEventListener('click', function(){ CF.mode = 'list'; CF.card = ''; flash.answer = false; updateCardHash(); renderCards(); });
-  $('#modeFlash').addEventListener('click', function(){ CF.mode = 'flash'; CF.card = ''; flash.answer = false; updateCardHash(); renderCards(); });
+  function setCardMode(mode){
+    if(CF.mode === mode){ syncToolbar(); return; }
+    CF.mode = mode; CF.card = ''; flash.answer = false;
+    updateCardHash(); syncToolbar(); renderCards();
+    const b = $('#cardBody');
+    if(b){
+      b.classList.remove('mode-in'); void b.offsetWidth; b.classList.add('mode-in');
+      b.addEventListener('animationend', function(){ b.classList.remove('mode-in'); }, {once: true});
+    }
+  }
+  $('#modeList').addEventListener('click', function(){ setCardMode('list'); });
+  $('#modeFlash').addEventListener('click', function(){ setCardMode('flash'); });
   $('#cardReset').addEventListener('click', function(){
     CF = {ch: 'all', sec: '', tag: '', status: 'all', hot: false, onlyExam: false, q: '', mode: 'list', card: ''};
     syncToolbar(); updateCardHash(); renderCards();
