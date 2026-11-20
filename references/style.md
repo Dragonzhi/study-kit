@@ -65,6 +65,7 @@
 - Ctrl+P 默认打印当前章；卡片视图默认打印卡片。
 - A4、14mm 边距；隐藏页头/侧栏/筛选/问 AI/翻页；表格与图尽量不跨页。
 - 不要在打印区渲染交互按钮；打印后清空 `#printArea`。
+- 打印隐藏 `.icon`；图标不能成为唯一的语义载体。
 
 ## 无障碍
 
@@ -74,6 +75,9 @@
 - 主内容有「跳到正文」skip link；`:focus-visible` 2px 主色。
 - 进度环有 `role=progressbar` 与 aria 值；图片有 alt/图注。
 - 尊重 `prefers-reduced-motion`。
+- 图标：装饰性 `aria-hidden="true"` + `focusable="false"`；纯图标按钮 `aria-label` + `title`。
+- 不用 emoji 或字符图标（`→` `×` `▾`）；键盘提示用 `<kbd>`。
+- 状态不只靠颜色：自测对错同时给图标 + 文字。
 
 ## 存储
 
@@ -89,3 +93,4 @@
 - 把 PPT 整页截图（带页眉页脚/绿色 banner）直接塞进正文
 - 微课列表把段落和 bullet 顺序打乱
 - 关系图、力导向图、连线动画、主题切换、外链字体/CDN
+- 用手绘 SVG / emoji / 字符图标冒充 UI 图标

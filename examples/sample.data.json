@@ -22,6 +22,7 @@
  "chapters": [
   {
    "id": "ch1",
+   "icon": "cloud",
    "num": 1,
    "title": "云计算技术概述",
    "range": "教材第 1-2 章",
@@ -118,6 +119,7 @@
   },
   {
    "id": "ch5",
+   "icon": "database",
    "num": 5,
    "title": "分布式存储系统",
    "range": "教材第 8 章",

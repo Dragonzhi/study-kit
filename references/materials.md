@@ -98,6 +98,8 @@ v3 里用 `cards[].secId` 把每张卡挂到小节，用 `sections[].cardIds` �
 - 卡片区可搜索、按标签/状态/高频筛选，列表与闪卡两种模式，三态掌握进度（localStorage）
 - 支持 `#/doc/ch5/ch5-7`、`#/card?mode=flash&card=5-13` 深链；`⌘K` 全站搜索
 - 打印 A4：讲义「打印本章/全书」、卡片「打印速查」；移动端表格自动转卡片
+- 章图标：6 章各选一枚 Lucide 名（`python scripts/icons.py --search "..."`），写入 `chapters[].icon`；缺省 `book-open`
+- UI 图标统一 Lucide + 内联 sprite；禁止手绘/emoji；品牌 Logo 例外（见 `icons.md`）
 
 不做多文件项目，不做需要构建的产物。分发成本要为零。
 

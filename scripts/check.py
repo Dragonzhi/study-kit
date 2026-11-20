@@ -15,6 +15,20 @@ SCREEN_TYPES = {"hook", "concept", "example", "check", "summary"}
 TAGS = {"必背", "对比", "机制", "应用", "易错", "计算"}
 WEIGHTS = {"高", "中", "低"}
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]*$")
+ICON_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+_ICON_CACHE = None
+
+
+def _icon_names():
+    global _ICON_CACHE
+    if _ICON_CACHE is None:
+        path = Path(__file__).resolve().parent.parent / "templates" / "icons.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            _ICON_CACHE = set(data.get("icons") or [])
+        except (OSError, ValueError):
+            _ICON_CACHE = set()
+    return _ICON_CACHE
 
 
 def _text(v) -> bool:
@@ -80,6 +94,14 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             warnings.append(f"{p} 缺少 lead：讲义章节顶部不会出现“这章考什么”的导语")
         if "weight" in ch and ch.get("weight") not in WEIGHTS:
             warnings.append(f"{p}.weight 建议为 高/中/低：{ch.get('weight')}")
+        icon = ch.get("icon")
+        if icon is not None:
+            if not _text(icon) or not ICON_RE.match(str(icon)):
+                errors.append(f"{p}.icon 必须是小写连字符 id，如 cloud")
+            else:
+                names = _icon_names()
+                if names and icon not in names:
+                    warnings.append(f"{p}.icon 不在图标清单：{icon}（页面会回退 book-open）")
 
         secs = ch.get("sections", [])
         if not isinstance(secs, list):

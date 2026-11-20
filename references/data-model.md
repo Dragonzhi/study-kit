@@ -58,6 +58,7 @@
   "title": "云计算技术概述",
   "range": "教材第1-2章",
   "weight": "高",
+  "icon": "cloud",
   "lead": "这一章考什么、怎么出题，80–120 字。",
   "sections": [],
   "cards": [],
@@ -69,6 +70,7 @@
 - `num`：整数，用于「第 N 章」显示与排序
 - `range`：教材/课件页码范围，可空
 - `weight`：`高 / 中 / 低`，首页显示「考频」；缺省不显示
+- `icon`：可选，Lucide 图标名（如 `cloud`、`database`）；需在 `templates/icons.json` 的 `icons` 里，缺省/未知回退 `book-open`
 - `lead`：章首导语，回答「这章考什么、怎么出题」
 
 ## 讲义小节 sections

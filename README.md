@@ -14,6 +14,8 @@
 
 复习页 v3 是四视图：总览（考试看板 + 章行 + 高频必背）、讲义（一句话结论 + 出处 + 本节卡片/微课）、卡片（列表 + 闪卡 + 未掌握/模糊/已掌握 + 导出导入）、微课（接回讲义）。支持 `#/doc/ch5/ch5-7` 深链、`⌘K` 全站搜索、A4 打印（本章/全书/速查），移动端表格自动转卡片。
 
+UI 图标统一来自 Lucide，经 better-icons 检索后内联成 sprite；禁止手绘 UI SVG/emoji，品牌 Logo 例外。
+
 ## 安装
 
 ### Claude Code
@@ -29,6 +31,8 @@ cp -r study-kit ~/.claude/skills/
 ```
 
 装完在会话里说「教我 xxx」就会触发。想确认是否识别到，可以问「你现在有哪些 skill」。
+
+复制时排除 `.git`（macOS 的 `cp -r` 会带上）；仓库只保留本地历史。
 
 ### Hana
 
@@ -75,17 +79,36 @@ study-kit/
 │   ├── landscape.md            同类学习工具的选型决策表
 │   ├── data-model.md           复习页数据契约（讲义/卡片/微课）
 │   ├── design.md               复习页视觉规范（版心/字号/色板/组件）
+│   ├── icons.md                UI 图标来源、sprite 与维护
 │   ├── style.md                复习页交互与结构规范
 │   └── source-rules.md         出处格式与课件-笔记口径冲突
 ├── templates/
-│   └── study.html              四视图单文件模板（v3）
+│   ├── icons.json              图标清单（Lucide）
+│   └── study.html              四视图单文件模板（v3，含 sprite）
 ├── scripts/
 │   ├── check.py                校验 study.data.json
+│   ├── icons.py                生成/校验图标 sprite
 │   └── build.py                JSON 注入模板，产出 HTML
 ├── examples/
 │   └── sample.data.json        最小可运行样例
+├── NOTICE.md                   第三方许可（Lucide ISC）
 └── LICENSE
 ```
+
+## 图标
+
+- UI 图标只用 Lucide：`better-icons search "..." --prefix lucide` 选名，`get lucide:<name>` 取 SVG；不手绘、不用 emoji。
+- 图标清单在 `templates/icons.json`，sprite 由 `scripts/icons.py` 生成并内联在 `study.html`；页面不联网。
+- 维护命令：
+
+  ```powershell
+  python scripts\icons.py --search "database"
+  python scripts\icons.py --add cloud
+  python scripts\icons.py --update
+  python scripts\icons.py --check
+  ```
+
+- 品牌 Logo 可放宽到其他集合；内容示意图（`svg` 块）不算 UI 图标。
 
 ## 设计上的一个取舍
 
@@ -100,3 +123,5 @@ study-kit/
 教学循环、出题规则、FSRS、模板四份来自 Bhala Srinivash 的 [agent-tutor-skill](https://github.com/Bhala-Srinivash/agent-tutor-skill)（MIT），做了中文化与课程跟学扩展。
 
 破冰规则与材料消化流程为本包新增，同样以 MIT 释出。
+
+UI 图标来自 [Lucide](https://lucide.dev)（ISC），版权与许可见 [NOTICE.md](NOTICE.md)。

@@ -103,8 +103,18 @@ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
 - 外部字体、CDN、外链图片
 - 把「暂无微课」做成橙色警示块（缺口用灰字一行）
 - 在正文列里直接塞 980/760 互相打架的宽度
+- 手绘 UI 图标、emoji、字符图标（内容示意图与进度环除外）
 
-## 7. 验收
+## 7. 图标
+
+- 来源只有 Lucide（better-icons 检索），sprite 内联；完整规则见 `icons.md`。
+- tab 16px（移动 15）、工具按钮 14–15、行内 12–13、章图标 17（侧栏 14）；stroke 2，`currentColor`。
+- 图标颜色跟随文字：默认 faint/muted，hover ink，选中 brand；不引入第二套色板。
+- 一屏可见图标约 20 个：nav、工具、翻页、关闭、评分、章图标、rail 标题；正文段落、节标题、tag、出处不加。
+- 纯图标按钮必须 `aria-label` + `title`；装饰图标 `aria-hidden`；打印隐藏 `.icon`。
+- 图标让模板增加约 13KB，产物仍在 380KB 量级，可接受。
+
+## 8. 验收
 
 1. 1440 下 `.doc-article` 宽 760±2，`.doc-shell` 1175，侧栏 250。
 2. 首页在 1440 下主列 + 320 右栏；390 下无横向溢出。

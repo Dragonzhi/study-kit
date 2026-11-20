@@ -27,6 +27,8 @@ code{font-family:var(--mono);font-size:.92em;background:var(--canvas);border:1px
 .skip{position:absolute;left:12px;top:-48px;z-index:200;background:var(--ink);color:#fff;padding:8px 14px;border-radius:4px;font-size:13px}
 .skip:focus{top:12px}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:3px}
+.icon{width:1em;height:1em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.145em;pointer-events:none}
+.icon-sprite{position:absolute;width:0;height:0;overflow:hidden}
 .wrap{max-width:1175px;margin:0 auto;padding:0 24px}
 .muted{color:var(--muted)}
 .small{font-size:13px}
@@ -366,6 +368,7 @@ td{color:var(--body)}
 #printArea{display:none}
 @media print{
   body>*:not(#printArea){display:none!important}
+  .icon{display:none!important}
   #printArea{display:block!important;color:#111}
   .print-head{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:18px}
   .print-head h1{font-size:22pt;margin:0 0 4px}
@@ -393,6 +396,54 @@ td{color:var(--body)}
   @page{size:A4;margin:14mm}
 }
 
+/* ---------- icons ---------- */
+.tab .icon{width:16px;height:16px;color:var(--faint);transition:color .12s ease}
+.tab:hover .icon{color:var(--ink)}
+.tab.on .icon{color:var(--brand)}
+.icon-btn .icon{width:15px;height:15px}
+.exam-head .label{display:inline-flex;align-items:center;gap:5px}
+.exam-head .label .icon{width:13px;height:13px;color:var(--muted)}
+.ch-title-row .ch-icon{display:inline-flex;align-items:center;color:var(--faint);flex:0 0 auto}
+.ch-icon .icon{width:17px;height:17px}
+.ch-row:hover .ch-icon{color:var(--brand)}
+.ch-arrow{display:flex;justify-content:flex-end;align-items:flex-start;color:var(--faint);padding-top:4px}
+.ch-arrow .icon{width:16px;height:16px}
+.rail-card h3 .h3-label{display:inline-flex;align-items:center;gap:6px}
+.rail-card h3 .h3-label .icon{width:14px;height:14px;color:var(--muted)}
+.nav-ico{display:inline-flex;align-items:center;align-self:center;color:var(--faint);flex:0 0 auto}
+.nav-ico .icon{width:14px;height:14px}
+.nav-ch:hover .nav-ico{color:var(--brand)}
+.search .icon{fill:none;position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--faint)}
+.seg button{display:inline-flex;align-items:center;gap:5px}
+.seg button .icon{width:14px;height:14px}
+.btn{display:inline-flex;align-items:center;gap:6px}
+.btn .icon{width:14px;height:14px}
+.menu summary{display:inline-flex;align-items:center;gap:5px}
+.menu summary .icon{width:14px;height:14px}
+.menu-pop button{display:flex;align-items:center;gap:8px}
+.menu-pop .icon{width:14px;height:14px;color:var(--faint);flex:0 0 auto}
+.menu-pop button.danger .icon{color:var(--hot)}
+.chip{display:inline-flex;align-items:center;gap:4px}
+.chip .icon{width:12px;height:12px}
+.doc-pager small{display:inline-flex;align-items:center;gap:4px}
+.doc-pager small .icon{width:12px;height:12px}
+.ask{display:inline-flex;align-items:center;gap:4px}
+.ask .icon{width:12px;height:12px}
+.chev{display:flex;align-items:center;justify-content:center;padding-top:4px;color:var(--faint)}
+.chev .icon{width:14px;height:14px;transition:transform .15s ease}
+.card.open .chev{transform:none}
+.card.open .chev .icon{transform:rotate(180deg)}
+.lb-close{display:grid;place-items:center;padding:0}
+.lb-close .icon{width:20px;height:20px}
+.flash-actions .btn,.flash-actions .rate{display:inline-flex;align-items:center;gap:5px}
+.flash-actions .icon{width:14px;height:14px}
+.flash-hint kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--faint)}
+.micro-nav .btn{display:inline-flex;align-items:center;gap:5px}
+.micro-nav .icon{width:14px;height:14px}
+.micro-foot a{display:inline-flex;align-items:center;gap:5px}
+.micro-foot .icon{width:13px;height:13px}
+.opt .opt-ico{width:14px;height:14px;margin-left:6px;vertical-align:-2px}
+
 /* ---------- responsive ---------- */
 @media (max-width:1100px){
   .home-grid{grid-template-columns:minmax(0,1fr);gap:32px}
@@ -418,6 +469,9 @@ td{color:var(--body)}
   .icon-btn kbd{display:none}
   .view-tabs{order:3;width:100%;overflow-x:auto;border-top:1px solid var(--line);margin-top:2px}
   .tab{padding:10px 12px;font-size:13.5px}
+  .tab .icon{width:15px;height:15px}
+  .icon-btn .icon{width:14px;height:14px}
+  .ch-icon .icon{width:16px;height:16px}
   .hero{padding:28px 0 16px}
   .hero h1{font-size:31px}
   .hero-sub{font-size:12.5px;gap:10px}
@@ -470,6 +524,48 @@ td{color:var(--body)}
 </style>
 </head>
 <body>
+<!-- icons:start -->
+<svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19l-7-7l7-7m7 7H5"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></symbol>
+  <symbol id="i-book-marked" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M10 2v8l3-3l3 3V2"/><path fill="none" d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></g></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v16m8.001-2A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2a5 5 0 0 1 4-2z"/></symbol>
+  <symbol id="i-building-2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M10 12h4m-4-4h4m0 13v-3a2 2 0 0 0-4 0v3"/><path fill="none" d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path fill="none" d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></g></symbol>
+  <symbol id="i-calendar-days" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M8 2v3m8-3v3"/><rect fill="none" width="18" height="18" x="3" y="3" rx="2"/><path fill="none" d="M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18l6-6l-6-6"/></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle fill="none" cx="12" cy="12" r="10"/><path fill="none" d="m16 9l-5.5 5.5L8 12"/></g></symbol>
+  <symbol id="i-circle-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle fill="none" cx="12" cy="12" r="10"/><path fill="none" d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5m0 4h.01"/></g></symbol>
+  <symbol id="i-circle-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle fill="none" cx="12" cy="12" r="10"/><path fill="none" d="m15 9l-6 6m0-6l6 6"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M12 20v2m0-20v2m5 16v2m0-20v2M2 12h2m-2 5h2M2 7h2m16 5h2m-2 5h2M20 7h2M7 20v2M7 2v2"/><rect fill="none" width="16" height="16" x="4" y="4" rx="2"/><rect fill="none" width="8" height="8" x="8" y="8" rx="1"/></g></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><ellipse fill="none" cx="12" cy="5" rx="9" ry="3"/><path fill="none" d="M3 5v14a9 3 0 0 0 18 0V5"/><path fill="none" d="M3 12a9 3 0 0 0 18 0"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M12 15V3m9 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path fill="none" d="m7 10l5 5l5-5"/></g></symbol>
+  <symbol id="i-ellipsis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle fill="none" cx="12" cy="12" r="1"/><circle fill="none" cx="19" cy="12" r="1"/><circle fill="none" cx="5" cy="12" r="1"/></g></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0"/><circle fill="none" cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575a1 1 0 0 1 0 .696a10.8 10.8 0 0 1-1.444 2.49m-6.41-.679a3 3 0 0 1-4.242-4.242"/><path fill="none" d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"/></g></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0a5 5 0 0 1 1-3a1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+  <symbol id="i-folder-tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Zm0 11a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1ZM3 5a2 2 0 0 0 2 2h3"/><path fill="none" d="M3 3v13a2 2 0 0 0 2 2h3"/></g></symbol>
+  <symbol id="i-gallery-horizontal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M2 3v18"/><rect fill="none" width="12" height="18" x="6" y="3" rx="2"/><path fill="none" d="M22 3v18"/></g></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 14l4-4M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="i-layout-dashboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect fill="none" width="7" height="9" x="3" y="3" rx="1"/><rect fill="none" width="7" height="5" x="14" y="3" rx="1"/><rect fill="none" width="7" height="9" x="14" y="12" rx="1"/><rect fill="none" width="7" height="5" x="3" y="16" rx="1"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path fill="none" d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path fill="none" d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></g></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13"/></symbol>
+  <symbol id="i-monitor-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56zM12 17v4m-4 0h8"/><rect fill="none" width="20" height="14" x="2" y="3" rx="2"/></g></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect fill="none" width="12" height="8" x="6" y="14" rx="1"/></g></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M3 12a9 9 0 1 0 9-9a9.75 9.75 0 0 0-6.74 2.74L3 8"/><path fill="none" d="M3 3v5h5"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="m21 21l-4.34-4.34"/><circle fill="none" cx="11" cy="11" r="8"/></g></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect fill="none" width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect fill="none" width="20" height="8" x="2" y="14" rx="2" ry="2"/><path fill="none" d="M6 6h.01M6 18h.01"/></g></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="none" d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4"/><circle fill="none" cx="4" cy="20" r="2"/></g></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle fill="none" cx="12" cy="12" r="10"/><circle fill="none" cx="12" cy="12" r="6"/><circle fill="none" cx="12" cy="12" r="2"/></g></symbol>
+  <symbol id="i-trash-2" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m5-7l-5-5l-5 5m14 7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></symbol>
+</svg>
+<!-- icons:end -->
 <a class="skip" href="#main">跳到正文</a>
 <header class="app-head">
   <div class="head-in">
@@ -478,13 +574,13 @@ td{color:var(--body)}
       <span class="brand-text"><b id="brandTitle"></b><small id="brandSub"></small></span>
     </a>
     <nav class="view-tabs" role="tablist" aria-label="视图">
-      <button class="tab on" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" data-view="home">总览</button>
-      <button class="tab" id="tab-doc" role="tab" aria-selected="false" aria-controls="view-doc" data-view="doc">讲义</button>
-      <button class="tab" id="tab-card" role="tab" aria-selected="false" aria-controls="view-card" data-view="card">考点卡片<small id="tabCardCount"></small></button>
-      <button class="tab" id="tab-micro" role="tab" aria-selected="false" aria-controls="view-micro" data-view="micro">微课<small id="tabMicroCount"></small></button>
+      <button class="tab on" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" data-view="home"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layout-dashboard"></use></svg>总览</button>
+      <button class="tab" id="tab-doc" role="tab" aria-selected="false" aria-controls="view-doc" data-view="doc"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>讲义</button>
+      <button class="tab" id="tab-card" role="tab" aria-selected="false" aria-controls="view-card" data-view="card"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layers"></use></svg>考点卡片<small id="tabCardCount"></small></button>
+      <button class="tab" id="tab-micro" role="tab" aria-selected="false" aria-controls="view-micro" data-view="micro"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-monitor-play"></use></svg>微课<small id="tabMicroCount"></small></button>
     </nav>
     <div class="head-actions">
-      <button class="icon-btn" id="searchBtn" aria-label="全站搜索">搜索<kbd>⌘K</kbd></button>
+      <button class="icon-btn" id="searchBtn" aria-label="全站搜索"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>搜索<kbd>⌘K</kbd></button>
       <div class="ring" id="progressRing" role="progressbar" aria-label="掌握进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <svg viewBox="0 0 42 42" aria-hidden="true">
           <circle class="track" cx="21" cy="21" r="18"></circle>
@@ -513,21 +609,21 @@ td{color:var(--body)}
       <div class="toolbar-in">
         <div class="toolbar-row">
           <label class="search" for="cardSearch">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
             <input id="cardSearch" type="search" placeholder="搜题干、要点、提示或出处" autocomplete="off">
           </label>
           <div class="seg" role="group" aria-label="显示模式">
-            <button id="modeList" class="on" aria-pressed="true">列表</button>
-            <button id="modeFlash" aria-pressed="false">闪卡</button>
+            <button id="modeList" class="on" aria-pressed="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-list"></use></svg>列表</button>
+            <button id="modeFlash" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-gallery-horizontal"></use></svg>闪卡</button>
           </div>
-          <button class="btn" id="cardReset">重置筛选</button>
+          <button class="btn" id="cardReset"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-rotate-ccw"></use></svg>重置筛选</button>
           <details class="menu" id="cardMenu">
-            <summary class="btn" role="button" aria-haspopup="menu">更多</summary>
+            <summary class="btn" role="button" aria-haspopup="menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ellipsis"></use></svg>更多</summary>
             <div class="menu-pop" role="menu">
-              <button id="exportBtn" role="menuitem">导出学习进度</button>
-              <button id="importBtn" role="menuitem">导入学习进度</button>
-              <button id="printCardsBtn" role="menuitem">打印考点速查</button>
-              <button id="resetProgressBtn" class="danger" role="menuitem">清空学习进度</button>
+              <button id="exportBtn" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg>导出学习进度</button>
+              <button id="importBtn" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-upload"></use></svg>导入学习进度</button>
+              <button id="printCardsBtn" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-printer"></use></svg>打印考点速查</button>
+              <button id="resetProgressBtn" class="danger" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-trash-2"></use></svg>清空学习进度</button>
             </div>
           </details>
           <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -567,7 +663,7 @@ td{color:var(--body)}
   </div>
 </div>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图">
-  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <button class="lb-close" id="lbClose" aria-label="关闭"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
   <img id="lbImg" alt="">
 </div>
 <div id="printArea"></div>
@@ -578,6 +674,10 @@ td{color:var(--body)}
 const D = __STUDY_DATA__;
 const $ = function(s, r){ return (r || document).querySelector(s); };
 const $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function iconHTML(name, cls){
+  const safe = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name || '') && document.getElementById('i-' + name) ? name : 'book-open';
+  return '<svg class="icon' + (cls ? ' ' + cls : '') + '" aria-hidden="true" focusable="false"><use href="#i-' + safe + '"></use></svg>';
+}
 
 const CH = (D.chapters || []).slice().sort(function(a,b){ return (a.num || 0) - (b.num || 0); });
 CH.forEach(function(c){
@@ -867,7 +967,7 @@ function examHTML(){
   if(ex.scope) facts.push('<span class="exam-fact"><b>范围</b>' + esc(ex.scope) + '</span>');
   if(ex.excluded) facts.push('<span class="exam-fact"><b>不考</b>' + esc(ex.excluded) + '</span>');
   return '<div class="exam-card">' +
-    '<div><div class="exam-head"><span class="label">考试</span><span class="exam-date">' + esc(label) + '</span>' +
+    '<div><div class="exam-head"><span class="label">' + iconHTML('calendar-days') + '考试</span><span class="exam-date">' + esc(label) + '</span>' +
     (ex.dateNote ? '<span class="exam-note">' + esc(ex.dateNote) + '</span>' : '') + '</div>' +
     '<div class="exam-facts">' + facts.join('') + '</div></div>' + count + '</div>';
 }
@@ -885,11 +985,11 @@ function chapterRowHTML(c){
   const pct = nCards ? Math.round(done / nCards * 100) : 0;
   return '<a class="ch-row" href="#/doc/' + esc(c.id) + '">' +
     '<span class="ch-num">' + pad2(c.num) + '</span>' +
-    '<div class="ch-body"><div class="ch-title-row"><span class="ch-title">' + esc(c.title) + '</span>' + weightHTML(c.weight) + '</div>' +
+    '<div class="ch-body"><div class="ch-title-row"><span class="ch-icon">' + iconHTML(c.icon || 'book-open') + '</span><span class="ch-title">' + esc(c.title) + '</span>' + weightHTML(c.weight) + '</div>' +
     '<p class="ch-excerpt">' + md(c.lead || '') + '</p>' +
     '<div class="ch-stats"><span><b>' + nSec + '</b> 节</span><span><b>' + nCards + '</b> 卡</span><span><b>' + nHot + '</b> 高频</span><span>' + (nLes ? '<b>' + nLes + '</b> 微课' : '无微课') + '</span><span>' + (c.range ? esc(c.range) : '') + '</span></div>' +
     '<div class="ch-bar"><i style="width:' + pct + '%"></i></div></div>' +
-    '<span class="ch-arrow" aria-hidden="true">→</span></a>';
+    '<span class="ch-arrow" aria-hidden="true">' + iconHTML('chevron-right') + '</span></a>';
 }
 function mustCards(){
   const primary = ALL_CARDS.filter(function(k){ return k.hot && k.tag === '必背'; });
@@ -910,14 +1010,14 @@ function railHTML(){
   const conflicts = D.conflicts || [];
   const pr = updateProgress();
   let html = '';
-  html += '<div class="rail-card"><h3>高频必背 <small>Top ' + must.length + '</small></h3><div class="rail-list">' +
+  html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('flame') + '高频必背</span><small>Top ' + must.length + '</small></h3><div class="rail-list">' +
     (must.length ? must.map(mustItemHTML).join('') : '<div class="rail-empty">暂无高频卡</div>') + '</div></div>';
-  html += '<div class="rail-card"><h3>今天先复习 <small>3 张</small></h3><div class="rail-list">' +
+  html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('target') + '今天先复习</span><small>3 张</small></h3><div class="rail-list">' +
     (today.length ? today.map(mustItemHTML).join('') : '<div class="rail-empty">高频卡都掌握了，去闪卡里过未掌握的。</div>') + '</div></div>';
-  html += '<div class="rail-card"><h3>掌握情况 <small>共 ' + pr.total + ' 张</small></h3>' +
+  html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('gauge') + '掌握情况</span><small>共 ' + pr.total + ' 张</small></h3>' +
     '<div class="rail-list"><div class="conflict"><b>' + pr.done + '</b> 已掌握</div><div class="conflict"><b>' + pr.blur + '</b> 模糊</div><div class="conflict"><b>' + (pr.total - pr.done - pr.blur) + '</b> 未学</div></div></div>';
   if(conflicts.length){
-    html += '<div class="rail-card"><h3>口径提醒 <small>' + conflicts.length + ' 处</small></h3><div class="rail-list">' +
+    html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('triangle-alert') + '口径提醒</span><small>' + conflicts.length + ' 处</small></h3><div class="rail-list">' +
       conflicts.map(function(x){
         const href = '#/doc/' + encodeURIComponent(x.chId || (CH[0] && CH[0].id) || '');
         return '<a class="conflict" href="' + href + '"><b>' + esc(x.topic || '口径差异') + '</b><br>' + esc(x.conclusion || '') + '</a>';
@@ -957,7 +1057,7 @@ function docNavHTML(activeCh, activeSec){
     const done = c.cards.filter(function(k){ return (STATE.mastery[k.id] || 0) === 2; }).length;
     const open = c.id === activeCh;
     let html = '<div class="nav-group">' +
-      '<a class="nav-ch" href="#/doc/' + c.id + '"><span class="n">' + pad2(c.num) + '</span><span class="t">' + esc(c.title) + '</span><span class="nav-count">' + done + '/' + c.cards.length + '</span></a>';
+      '<a class="nav-ch" href="#/doc/' + c.id + '"><span class="nav-ico">' + iconHTML(c.icon || 'book-open') + '</span><span class="n">' + pad2(c.num) + '</span><span class="t">' + esc(c.title) + '</span><span class="nav-count">' + done + '/' + c.cards.length + '</span></a>';
     if(open){
       html += c.sections.map(function(s){
         return '<a class="nav-sec' + (s.id === activeSec ? ' on' : '') + '" data-sec="' + esc(s.id) + '" href="#/doc/' + c.id + '/' + s.id + '">' + esc(s.title) + '</a>';
@@ -988,8 +1088,8 @@ function pagerHTML(ch){
   const i = CH.indexOf(ch);
   const prev = CH[i - 1], next = CH[i + 1];
   let html = '<nav class="doc-pager" aria-label="章节翻页">';
-  html += prev ? '<a href="#/doc/' + prev.id + '"><small>上一章</small>第 ' + prev.num + ' 章 · ' + esc(prev.title) + '</a>' : '<span></span>';
-  html += next ? '<a class="next" href="#/doc/' + next.id + '"><small>下一章</small>第 ' + next.num + ' 章 · ' + esc(next.title) + '</a>' : '';
+  html += prev ? '<a href="#/doc/' + prev.id + '"><small>' + iconHTML('arrow-left') + '上一章</small>第 ' + prev.num + ' 章 · ' + esc(prev.title) + '</a>' : '<span></span>';
+  html += next ? '<a class="next" href="#/doc/' + next.id + '"><small>下一章' + iconHTML('arrow-right') + '</small>第 ' + next.num + ' 章 · ' + esc(next.title) + '</a>' : '';
   return html + '</nav>';
 }
 function sectionCards(s){
@@ -1037,7 +1137,7 @@ function sectionHTML(ch, s, i){
   const micros = sectionMicros(s);
   let html = '<section class="sec" id="' + esc(s.id) + '" data-sec="' + esc(s.id) + '">';
   html += '<div class="sec-head"><span class="sec-no">' + pad2(i + 1) + '</span><h2 class="sec-title">' + esc(s.title) + '</h2>' +
-    '<button class="ask" type="button" data-ask="' + esc(s.id) + '">问 AI</button></div>';
+    '<button class="ask" type="button" data-ask="' + esc(s.id) + '">' + iconHTML('sparkles') + '问 AI</button></div>';
   if(s.summary) html += '<div class="sec-summary">' + md(s.summary) + '</div>';
   html += '<div class="blocks">' + (s.blocks || []).map(blockHTML).join('') + '</div>';
   html += '<div class="sec-foot"><span class="src">' + esc(s.src || '') + '</span><div class="sec-links">';
@@ -1055,7 +1155,7 @@ function chapterHTML(ch){
     '<h1>' + esc(ch.title) + '</h1>' +
     (ch.lead ? '<div class="ch-lead">' + md(ch.lead) + '</div>' : '') +
     '<div class="ch-stats">' + chapterStats(ch) + '</div>' +
-    '<div class="ch-tools"><button class="btn" type="button" data-print-doc="one">打印本章</button><button class="btn" type="button" data-print-doc="all">打印全书</button></div></header>';
+    '<div class="ch-tools"><button class="btn" type="button" data-print-doc="one">' + iconHTML('printer') + '打印本章</button><button class="btn" type="button" data-print-doc="all">' + iconHTML('printer') + '打印全书</button></div></header>';
   html += ch.sections.map(function(s, i){ return sectionHTML(ch, s, i); }).join('');
   html += pagerHTML(ch);
   return html;
@@ -1259,7 +1359,7 @@ function renderChips(){
     return '<button class="chip' + (CF.ch === ch.id ? ' on' : '') + '" data-ch="' + esc(ch.id) + '" title="' + esc(ch.title) + '">第' + ch.num + '章 <span class="n">' + ch.cards.length + '</span></button>';
   }).join('');
   if(CF.sec && SEC_BY_ID[CF.sec]){
-    chips += '<button class="chip on" data-clear-sec="1">本节 · ' + esc(SEC_BY_ID[CF.sec].title) + ' ×</button>';
+    chips += '<button class="chip on" data-clear-sec="1">本节 · ' + esc(SEC_BY_ID[CF.sec].title) + iconHTML('x') + '</button>';
   }
   const chost = $('#cardChips');
   if(chost) chost.innerHTML = chips;
@@ -1309,14 +1409,14 @@ function cardHTML(k){
   if(k.tip) body += '<div class="tip"><b>提示</b> ' + md(k.tip) + '</div>';
   body += '<div class="card-foot"><span class="src">' + esc(k.src || '') + '</span>' +
     (sec ? '<a class="sec-link" href="#/doc/' + k.chId + '/' + sec.id + '">§ ' + esc(sec.title) + '</a>' : '') +
-    '<button class="ask" type="button" data-ask-card="' + esc(k.id) + '">问 AI</button>' +
+    '<button class="ask" type="button" data-ask-card="' + esc(k.id) + '">' + iconHTML('sparkles') + '问 AI</button>' +
     '<span class="mastery" role="group" aria-label="掌握状态">' +
       '<button class="m-btn' + (m === 1 ? ' on' : '') + '" data-master="' + esc(k.id) + '" data-level="1">模糊</button>' +
       '<button class="m-btn' + (m === 2 ? ' on' : '') + '" data-master="' + esc(k.id) + '" data-level="2">掌握</button>' +
     '</span></div>';
   return '<article class="card' + (m === 2 ? ' mastered' : '') + '" id="card-' + esc(k.id) + '" data-id="' + esc(k.id) + '">' +
     '<button class="card-head" type="button" aria-expanded="false"><span class="idx">' + esc(k.id) + '</span>' + dot +
-    '<span class="q">' + md(k.q) + '</span><span class="badges">' + badges + '</span><span class="chev" aria-hidden="true">▾</span></button>' +
+    '<span class="q">' + md(k.q) + '</span><span class="badges">' + badges + '</span><span class="chev" aria-hidden="true">' + iconHTML('chevron-down') + '</span></button>' +
     '<div class="card-body"><div class="card-inner">' + body + '</div></div></article>';
 }
 function bindCardEvents(){
@@ -1438,10 +1538,10 @@ function renderFlash(list){
     '<div class="flash-answer"' + answer + '><ul>' + (k.a || []).map(function(x){ return '<li>' + md(x) + '</li>'; }).join('') + '</ul>' +
       (k.table ? tableHTML(k.table) : '') + (k.tip ? '<div class="tip"><b>提示</b> ' + md(k.tip) + '</div>' : '') +
       '<span class="src">' + esc(k.src || '') + '</span></div>' +
-    '<div class="flash-actions"><button class="btn" type="button" data-act="reveal">' + reveal + '</button><span class="spacer"></span>' +
-      '<button class="rate blur" type="button" data-act="blur">模糊 <small>1</small></button>' +
-      '<button class="rate master" type="button" data-act="master">掌握 <small>2</small></button></div>' +
-    '<div class="flash-hint">← → 切换 · 空格翻面 · 1 模糊 · 2 掌握</div></article></div>';
+    '<div class="flash-actions"><button class="btn" type="button" data-act="reveal">' + iconHTML(flash.answer ? 'eye-off' : 'eye') + reveal + '</button><span class="spacer"></span>' +
+      '<button class="rate blur" type="button" data-act="blur">' + iconHTML('circle-help') + '模糊 <small>1</small></button>' +
+      '<button class="rate master" type="button" data-act="master">' + iconHTML('check') + '掌握 <small>2</small></button></div>' +
+    '<div class="flash-hint"><kbd>←</kbd> <kbd>→</kbd> 切换 · <kbd>空格</kbd> 翻面 · <kbd>1</kbd> 模糊 · <kbd>2</kbd> 掌握</div></article></div>';
 }
 function goFlash(delta){
   const list = flash.list;
@@ -1598,14 +1698,14 @@ function renderMicro(lessonId, screenParam){
     screenBodyHTML(s.body) +
     (s.question ? '<div class="think"><b>想一想</b>' + md(s.question) + '</div>' : '') +
     quizHTML(s.quiz) +
-    '<div class="micro-nav"><button class="btn" type="button" data-act="prev"' + (idx === 0 ? ' disabled' : '') + '>← 上一屏</button>' +
-    '<button class="btn" type="button" data-act="next"' + (idx === screens.length - 1 ? ' disabled' : '') + '>下一屏 →</button>' +
+    '<div class="micro-nav"><button class="btn" type="button" data-act="prev"' + (idx === 0 ? ' disabled' : '') + '>' + iconHTML('arrow-left') + '上一屏</button>' +
+    '<button class="btn" type="button" data-act="next"' + (idx === screens.length - 1 ? ' disabled' : '') + '>下一屏' + iconHTML('arrow-right') + '</button>' +
     '<span class="pos">' + (idx + 1) + ' / ' + screens.length + '</span><span class="spacer"></span>' +
-    '<button class="ask" type="button" data-ask-screen="1">问 AI</button></div>' +
+    '<button class="ask" type="button" data-ask-screen="1">' + iconHTML('sparkles') + '问 AI</button></div>' +
     dotsHTML(screens, idx, seen) +
     '<div class="micro-foot">' +
-      (l.secId && SEC_BY_ID[l.secId] ? '<a href="#/doc/' + l.chId + '/' + l.secId + '">对应讲义 · ' + esc(SEC_BY_ID[l.secId].title) + '</a>' : '') +
-      '<a href="#/card?ch=' + encodeURIComponent(l.chId) + '&mode=flash">去自测</a>' +
+      (l.secId && SEC_BY_ID[l.secId] ? '<a href="#/doc/' + l.chId + '/' + l.secId + '">' + iconHTML('book-marked') + '对应讲义 · ' + esc(SEC_BY_ID[l.secId].title) + '</a>' : '') +
+      '<a href="#/card?ch=' + encodeURIComponent(l.chId) + '&mode=flash">' + iconHTML('pencil') + '去自测</a>' +
     '</div></article></div>';
   bindMicro(l, idx, s);
 }
@@ -1643,9 +1743,9 @@ function bindMicro(l, idx, s){
         item.dataset.done = '1';
         opts.forEach(function(b, bi){
           b.disabled = true;
-          if(bi === q.answer) b.classList.add('right');
+          if(bi === q.answer){ b.classList.add('right'); b.insertAdjacentHTML('beforeend', iconHTML('circle-check', 'opt-ico')); }
         });
-        if(oi !== q.answer) btn.classList.add('wrong');
+        if(oi !== q.answer){ btn.classList.add('wrong'); btn.insertAdjacentHTML('beforeend', iconHTML('circle-x', 'opt-ico')); }
         if(ex){
           ex.hidden = false;
           ex.innerHTML = (oi === q.answer ? '<b>答对。</b> ' : '<b>再想一遍这个点。</b> ') + md(q.explain || '');
@@ -1749,7 +1849,7 @@ function renderSearch(q){
   const query = String(q || '').trim().toLowerCase();
   searchSel = 0;
   if(!query){
-    host.innerHTML = '<div class="res-group">输入关键词开始搜索</div><div class="res-item on" style="border-left-color:transparent"><div class="res-title">试试：Shuffle、CAP、HDFS、Region、TFS</div><div class="res-snippet">搜索讲义小节、109 张卡片和 7 节微课；↑↓ 选择，Enter 打开。</div></div>';
+    host.innerHTML = '<div class="res-group">输入关键词开始搜索</div><div class="res-item on" style="border-left-color:transparent"><div class="res-title">试试：Shuffle、CAP、HDFS、Region、TFS</div><div class="res-snippet">搜索讲义小节、109 张卡片和 7 节微课；<kbd>↑</kbd><kbd>↓</kbd> 选择，<kbd>Enter</kbd> 打开。</div></div>';
     return;
   }
   if(!SEARCH_INDEX) SEARCH_INDEX = buildSearchIndex();

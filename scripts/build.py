@@ -36,7 +36,7 @@ def build(data_path: Path, out_path: Path, template_path: Path) -> dict:
     html = html.replace("__STUDY_TITLE__", title.replace("<", "&lt;"))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(html, encoding="utf-8")
+    out_path.write_text(html, encoding="utf-8", newline="\n")
     result = stats(data)
     result["warnings"] = warnings
     result["out"] = str(out_path)

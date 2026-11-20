@@ -102,6 +102,7 @@ description: 学习与复习工具集，一个入口五条路：破冰解释（�
 - **课件与笔记口径冲突写进 `conflicts`**，不要偷偷合并；章末会渲染橙色「口径提醒」
 - **微课只做难点章**，其余章留空并说明；`lessons[].secId` 接回讲义
 - **图文并茂**：结构流程优先内联手写 SVG（720 基准、字号 ≥12、每张一句图注）；课件位图只在必要时用，且必须裁掉页眉页脚
+- **UI 图标只用 lucide**：经 better-icons 检索，内联 sprite；禁止手绘 SVG/emoji；品牌 Logo 可放宽，内容示意图仍走 `svg` 块
 - **每节/每卡/每屏都有「问 AI」**：模板自动拼提示词（含课程、章节、内容、出处与四条约束），不需要在数据里写
 - **可自测**：卡片闪卡（空格翻面、←→ 切卡、1/2 评级）+ 微课自测；均本地完成，不联网
 - **可深链**：`#/doc/ch5/ch5-7`、`#/card?mode=flash&card=5-13`、`#/micro/l1/2` 刷新不丢
@@ -110,11 +111,12 @@ description: 学习与复习工具集，一个入口五条路：破冰解释（�
 - 零外部依赖：无 CDN、无外链字体、无外链图片（SVG 与本地 assets 除外）
 - 文本标记只有 `**粗体**`、`[[术语]]`、```code```，不塞原始 HTML（`svg` 块除外）
 
-命令（仅依赖 Python 标准库）：
+页面构建仅依赖 Python 标准库；图标维护另需 `better-icons`：
 
 ```bash
 python scripts/check.py --data 云计算/复习资料/云计算/study.data.json
 python scripts/build.py --data 云计算/复习资料/云计算/study.data.json --out 云计算/复习资料/云计算/云计算_复习.html
+python scripts/icons.py --check     # 维护图标时
 ```
 
 细节：`references/data-model.md`（schema 2 字段/块类型/兼容性）、`references/design.md`（v3 版心/字号/色板/组件）、`references/style.md`（路由/搜索/闪卡/打印/无障碍）、`references/source-rules.md`（出处写法与冲突台账）。
@@ -133,6 +135,7 @@ python scripts/build.py --data 云计算/复习资料/云计算/study.data.json 
 6. 追求覆盖率——全都要等于全都不重要
 7. 写完再问样式——先做一章定版式，再铺其余
 8. 忽略元材料——没搞清考试口径就动手，一半工作白做
+9. 用 emoji 或手绘 SVG 当 UI 图标——要么风格不统一，要么无法复用；图标走 Lucide
 
 ## 参考文件
 
@@ -149,5 +152,6 @@ python scripts/build.py --data 云计算/复习资料/云计算/study.data.json 
 | `references/design.md` | 视觉权威：Stripe Docs 蓝本的真实数值 |
 | `references/style.md` | 复习页交互与结构规范 |
 | `references/source-rules.md` | 出处格式与口径冲突 |
-| `templates/study.html` | 四视图页面模板（v3） |
+| `references/icons.md` | UI 图标来源、sprite 与维护 |
+| `templates/study.html` | 四视图页面模板（v3，含图标 sprite） |
 | `examples/sample.data.json` | 最小可运行样例 |

@@ -12,7 +12,9 @@
 | `references/` | 每条路的细节规范 | 与 SKILL.md 的硬规则保持一致 |
 | `scripts/check.py` | schema 1/2 校验 | 改校验规则先补样例，再改实现 |
 | `scripts/build.py` | 注入数据，产出单文件 HTML | 保持 `__STUDY_DATA__` / `__STUDY_TITLE__` 契约 |
-| `templates/study.html` | 四视图页面模板（v3） | 改视觉先看 `references/design.md` |
+| `templates/study.html` | 四视图页面模板（v3，含 sprite） | 改视觉先看 `references/design.md` |
+| `templates/icons.json` | UI 图标清单（Lucide） | 改完跑 `scripts/icons.py --update` |
+| `scripts/icons.py` | 生成/校验图标 sprite | 不要手改 `<!-- icons:start/end -->` |
 | `examples/sample.data.json` | 最小可运行样例 | 改 schema 必须让它继续 0 error |
 
 - 仓库只放**通用能力**：不放某门课的 `study.data.json`、复习页 HTML、课件、`~/.learn` 学习记录。
@@ -25,6 +27,7 @@
 
    ```powershell
    python scripts\check.py --data examples\sample.data.json
+   python scripts\icons.py --check
    python scripts\build.py --data examples\sample.data.json --out "$env:TEMP\study-sample.html"
    ```
 
@@ -35,7 +38,7 @@
    python scripts\check.py --data ..\..\..\云计算\复习资料\云计算\study.data.json
    ```
 
-4. 文档同步：SKILL.md「复习页规格」与 `references/data-model.md`、`design.md`、`style.md` 四处口径要一致；README「结构」要反映真实目录。
+4. 文档同步：SKILL.md「复习页规格」与 `references/data-model.md`、`design.md`、`style.md`、`icons.md` 五处口径要一致；README「结构」要反映真实目录。
 5. 提交前 `git status --short`，确认没有 `__pycache__`、临时 HTML、个人绝对路径。
 
 ## 三、版本控制
@@ -43,6 +46,7 @@
 - 只做本地提交，**不添加 remote、不 push**；默认不公开。
 - 分支 `main`；提交信息用 `type: 摘要`，type 取 `feat|fix|docs|refactor|chore`，正文列要点。
 - 一次提交只做一件事；模板改版与内容修正分开。
+- 图标改动必须同时提交 `templates/icons.json` 与 `study.html` 的 sprite；不要只改一处。
 - `.gitignore` 已忽略 `__pycache__/`、`*.py[cod]`、`.venv/`、`dist/`、`build/`、`_work/`、编辑器与系统文件；不要用 `git add -f` 绕过。
 - 不提交：`~/.learn/`、任何 `session.json` / `config.json` / token、课程原始课件与复习页产物。
 
