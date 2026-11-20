@@ -276,6 +276,52 @@
    "weight": "高"
   }
  ],
+ "papers": [
+  {
+   "id": "paper-demo",
+   "title": "示例真题",
+   "badge": "样例",
+   "note": "仅用于验证真题演练的渲染与自评。",
+   "groups": [
+    {
+     "kind": "short",
+     "title": "简答题",
+     "score": 5,
+     "note": "1 × 5 分",
+     "items": [
+      {
+       "q": "HBase 的四维坐标是哪四维？",
+       "a": [
+        "行键",
+        "列族",
+        "列限定符",
+        "时间戳"
+       ],
+       "cards": [
+        "5-01"
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "judge",
+     "title": "判断改错",
+     "score": 2,
+     "note": "1 × 2 分",
+     "items": [
+      {
+       "q": "SecondaryNameNode 是 NameNode 的热备。",
+       "wrong": true,
+       "fix": "错。它只做 Checkpoint，不是热备。",
+       "cards": [
+        "5-02"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
  "conflicts": [
   {
    "chId": "ch1",

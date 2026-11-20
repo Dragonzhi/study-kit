@@ -295,6 +295,50 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                 if kid not in all_cards:
                     errors.append(f"{s.get('id')}.cardIds 指向不存在的卡片：{kid}")
 
+    # 真题演练（可选）
+    papers = data.get("papers")
+    if papers is not None:
+        if not isinstance(papers, list):
+            errors.append("papers 必须是数组")
+        else:
+            for pi, p in enumerate(papers):
+                pp = f"papers[{pi}]"
+                if not _obj(p):
+                    errors.append(f"{pp} 必须是对象")
+                    continue
+                for key in ("id", "title"):
+                    if not _text(p.get(key)):
+                        errors.append(f"{pp}.{key} 不能为空")
+                groups = p.get("groups")
+                if not isinstance(groups, list) or not groups:
+                    errors.append(f"{pp}.groups 必须是非空数组")
+                    continue
+                for gi, g in enumerate(groups):
+                    gp = f"{pp}.groups[{gi}]"
+                    if g.get("kind") not in ("short", "judge", "essay"):
+                        errors.append(f"{gp}.kind 必须是 short/judge/essay")
+                    if not _text(g.get("title")):
+                        errors.append(f"{gp}.title 不能为空")
+                    items = g.get("items")
+                    if not isinstance(items, list) or not items:
+                        errors.append(f"{gp}.items 必须是非空数组")
+                        continue
+                    for ii, it in enumerate(items):
+                        ip = f"{gp}.items[{ii}]"
+                        if not _text(it.get("q")):
+                            errors.append(f"{ip}.q 不能为空")
+                        if g.get("kind") == "judge":
+                            if not isinstance(it.get("wrong"), bool):
+                                errors.append(f"{ip}.wrong 必须是布尔值")
+                            if it.get("wrong") and not _text(it.get("fix")):
+                                warnings.append(f"{ip} 错项缺少 fix 改正文本")
+                        else:
+                            if not isinstance(it.get("a"), list) or not it["a"]:
+                                errors.append(f"{ip}.a 必须是非空数组")
+                        for cid in (it.get("cards") or []):
+                            if cid not in all_cards:
+                                errors.append(f"{ip}.cards 指向不存在的卡片：{cid}")
+
     for ci, c in enumerate(data.get("conflicts", []) or []):
         cp = f"conflicts[{ci}]"
         for key in ("topic", "slides", "notes", "conclusion"):
@@ -323,6 +367,8 @@ def stats(data: dict) -> dict:
         "lessons": sum(len(c.get("lessons", [])) for c in chs),
         "screens": sum(len(l.get("screens", [])) for c in chs for l in c.get("lessons", [])),
         "conflicts": len(data.get("conflicts", []) or []),
+        "papers": len(data.get("papers") or []),
+        "paper_items": sum(len(g.get("items") or []) for p in (data.get("papers") or []) for g in (p.get("groups") or [])),
     }
 
 

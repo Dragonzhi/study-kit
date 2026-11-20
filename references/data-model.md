@@ -27,6 +27,7 @@
     }
   },
   "chapters": [],
+  "papers": [],
   "conflicts": [],
   "footer": "讲义与卡片依据课件与笔记整理。"
 }
@@ -46,6 +47,7 @@
 | `meta.exam.scope` | 否 | 范围 |
 | `meta.exam.excluded` | 否 | **不考什么**（比范围更能省时间） |
 | `chapters` | 是 | 非空数组 |
+| `papers` | 否 | 真题演练；有值时首页考试条出现入口 |
 | `conflicts` | 否 | 课件与笔记口径差异台账 |
 | `footer` | 否 | 页脚说明 |
 
@@ -174,6 +176,46 @@
 - `body`：按数组顺序渲染；连续 `- ` 行自动合并为 `<ul>`，**不再把列表移到末尾**
 - `type`：hook / concept / example / check / summary
 - 只给 1–3 个难点章写，一节课 8–15 屏
+
+## 真题演练 papers
+
+可选。首页考试条出现「真题演练 · N 题」按钮，点开是一张卷面视图：简答/综合可写要点、看参考答案、三档自评；判断题点「对/错」立即判分并展开改正。
+
+```json
+{
+  "id": "paper-2025",
+  "title": "2025 期末真题",
+  "badge": "回忆版",
+  "note": "选择、填空原题未留存；简答与综合为考场回忆。",
+  "groups": [
+    {
+      "kind": "short",
+      "title": "简答题",
+      "score": 5,
+      "note": "4 × 5 分 · 真题回忆",
+      "items": [
+        { "q": "大数据的 4V+1C 指什么？", "a": ["Volume 体量大", "Variety 多样"], "cards": ["1-02"] }
+      ]
+    },
+    {
+      "kind": "judge",
+      "title": "判断改错",
+      "score": 2,
+      "note": "错要写出改正",
+      "items": [
+        { "q": "SecondaryNameNode 是 NameNode 的热备。", "wrong": true, "fix": "错。它只做 Checkpoint。", "cards": ["3-12"] }
+      ]
+    }
+  ]
+}
+```
+
+- `kind`：`short`（简答）/ `judge`（判断）/ `essay`（综合）；三类共用 `q`
+- `a`：简答/综合的参考答案，逐条列；判断用 `wrong`（布尔）+ `fix`（改正文本）
+- `score`：单题分值，页脚按自评累计总分；判断题按对错自动计分
+- `cards`：可选，关联卡片 id，答案下显示「卡 x-x」跳转；id 不存在会报错
+- `note` / `badge`：可选，写来源与是否回忆版
+- **只放确有其事的真题**；缺题就写清缺失，不虚构选择/填空题
 
 ## 口径冲突 conflicts
 

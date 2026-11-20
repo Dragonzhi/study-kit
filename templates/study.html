@@ -365,6 +365,45 @@ td{color:var(--body)}
 .res-type{font-size:10px;color:var(--brand-ink);background:var(--brand-soft);border-radius:3px;padding:0 5px;margin-right:6px}
 .modal-hint{border-top:1px solid var(--line);padding:8px 16px;font-size:11px;color:var(--faint);display:flex;gap:14px;flex-wrap:wrap}
 .modal-hint kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.paper-open{margin-top:12px;display:inline-flex;align-items:center;gap:6px}
+.modal-open{overflow:hidden}
+.paper-modal{position:fixed;inset:0;z-index:110;background:rgba(16,24,40,.45);padding:4vh 16px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}
+.paper-modal[hidden]{display:none}
+.paper-box{width:100%;max-width:860px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 24px 70px rgba(16,24,40,.2);display:flex;flex-direction:column;max-height:92vh}
+.paper-head{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.paper-head h2{font-size:16px;font-weight:700;margin:0}
+.paper-head .spacer{flex:1}
+.paper-head .btn{padding:6px 9px;display:inline-flex;align-items:center;gap:5px}
+.paper-note{font-size:12px;color:var(--faint);padding:9px 20px;border-bottom:1px solid var(--line);background:var(--canvas);line-height:1.6}
+.paper-body{padding:4px 20px 20px;overflow:auto}
+.paper-group{margin-top:20px}
+.paper-group-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.paper-group-head h3{font-size:14px;font-weight:700;margin:0}
+.paper-group-head span{font-size:11.5px;color:var(--faint)}
+.paper-item{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+.paper-item.good{border-color:#b7dfc0;background:#fbfefb}
+.paper-item.bad{border-color:#f1c9c5;background:#fffafa}
+.paper-q{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.7;color:var(--ink)}
+.paper-no{flex:0 0 auto;font-family:var(--mono);font-size:12px;color:var(--faint);padding-top:3px}
+.paper-score{flex:0 0 auto;margin-left:auto;font-size:11px;color:var(--faint);white-space:nowrap}
+.paper-input{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13.5px;line-height:1.6;color:var(--body);resize:vertical;background:var(--canvas);outline:none;font-family:inherit}
+.paper-input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+.paper-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.paper-actions .btn{padding:5px 10px;font-size:12px}
+.paper-eval{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-left:2px}
+.paper-eval button{border:0;background:#fff;padding:5px 9px;font-size:12px;color:var(--muted);cursor:pointer}
+.paper-eval button+button{border-left:1px solid var(--line)}
+.paper-eval button.on{background:var(--ink);color:#fff}
+.paper-ans{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.paper-item.show .paper-ans{display:block}
+.paper-ans ul{margin:0;padding-left:18px}
+.paper-ans li{font-size:13.5px;line-height:1.75;color:var(--body);margin:3px 0}
+.paper-verdict{font-size:13px;font-weight:700;margin-bottom:4px}
+.paper-cards{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.paper-foot{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.paper-foot .spacer{flex:1}
+.paper-foot b{color:var(--ink)}
+@media (max-width:720px){.paper-modal{padding:0}.paper-box{max-height:none;min-height:100vh;border-radius:0;border:0}.paper-body{padding:4px 16px 18px}.paper-head{padding:12px 16px}.paper-note{padding:8px 16px}}
 
 /* ---------- lightbox / toast ---------- */
 .lightbox{position:fixed;inset:0;z-index:110;background:rgba(10,14,24,.86);display:grid;place-items:center;padding:28px}
@@ -673,6 +712,19 @@ td{color:var(--body)}
     <input class="modal-input" id="searchInput" type="search" placeholder="搜索讲义小节、考点卡片、微课…" autocomplete="off">
     <div class="results" id="searchResults"></div>
     <div class="modal-hint"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>
+  </div>
+</div>
+<div class="paper-modal" id="paperModal" role="dialog" aria-modal="true" aria-labelledby="paperTitle" hidden>
+  <div class="paper-box">
+    <div class="paper-head">
+      <h2 id="paperTitle">真题演练</h2>
+      <span class="tag" id="paperBadge" hidden></span>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="paperClose" aria-label="关闭真题演练"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>关闭</button>
+    </div>
+    <div class="paper-note" id="paperNote"></div>
+    <div class="paper-body" id="paperBody"></div>
+    <div class="paper-foot" id="paperFoot"></div>
   </div>
 </div>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图">
@@ -1026,10 +1078,12 @@ function examHTML(){
   if(ex.types) facts.push('<span class="exam-fact"><b>题型</b>' + esc(ex.types) + '</span>');
   if(ex.scope) facts.push('<span class="exam-fact"><b>范围</b>' + esc(ex.scope) + '</span>');
   if(ex.excluded) facts.push('<span class="exam-fact"><b>不考</b>' + esc(ex.excluded) + '</span>');
+  const paper = paperData();
+  const paperBtn = paper ? '<button class="btn paper-open" type="button" data-paper-open>' + iconHTML('pencil') + '真题演练 · ' + paperItems().length + ' 题</button>' : '';
   return '<div class="exam-card">' +
     '<div><div class="exam-head"><span class="label">' + iconHTML('calendar-days') + '考试</span><span class="exam-date">' + esc(label) + '</span>' +
     (ex.dateNote ? '<span class="exam-note">' + esc(ex.dateNote) + '</span>' : '') + '</div>' +
-    '<div class="exam-facts">' + facts.join('') + '</div></div>' + count + '</div>';
+    '<div class="exam-facts">' + facts.join('') + '</div>' + paperBtn + '</div>' + count + '</div>';
 }
 function weightHTML(w){
   if(!w) return '';
@@ -2038,6 +2092,180 @@ function onAfterPrint(){
   if(area) area.innerHTML = '';
 }
 
+/* ---------------- paper ---------------- */
+let paperState = null, paperLastFocus = null, paperSaveTimer = null;
+
+function paperKey(){ return 'study-kit:v2:paper:' + (D.course || 'course'); }
+function paperData(){ return (D.papers && D.papers[0]) || null; }
+function loadPaperState(){
+  if(paperState) return paperState;
+  try { paperState = JSON.parse(localStorage.getItem(paperKey())) || {}; } catch(e){ paperState = {}; }
+  paperState.eval = paperState.eval || {};
+  paperState.judge = paperState.judge || {};
+  paperState.text = paperState.text || {};
+  return paperState;
+}
+function savePaperState(){
+  try { localStorage.setItem(paperKey(), JSON.stringify(loadPaperState())); } catch(e){}
+}
+function paperItems(){
+  const p = paperData(), out = [];
+  if(!p) return out;
+  (p.groups || []).forEach(function(g, gi){
+    (g.items || []).forEach(function(it, ii){ out.push({g:g, gi:gi, ii:ii, it:it, key:gi+'-'+ii, kind:g.kind}); });
+  });
+  return out;
+}
+function paperEvalHTML(key){
+  const v = loadPaperState().eval[key] || '';
+  return '<span class="paper-eval" role="group" aria-label="自评">' +
+    [['full','会'],['half','半'],['none','不会']].map(function(x){
+      return '<button type="button" data-eval="' + x[0] + '" data-key="' + key + '" class="' + (v === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
+    }).join('') + '</span>';
+}
+function paperAnswerHTML(it, kind){
+  let h = '<div class="paper-ans">';
+  if(kind === 'judge'){
+    h += '<div class="paper-verdict">' + (it.wrong ? '× 错误' : '√ 正确') + '</div>';
+    if(it.fix) h += '<p>' + md(it.fix) + '</p>';
+  } else {
+    h += '<ul>' + (it.a || []).map(function(x){ return '<li>' + md(x) + '</li>'; }).join('') + '</ul>';
+  }
+  if(it.cards && it.cards.length){
+    h += '<div class="paper-cards">' + it.cards.map(function(cid){
+      return '<a class="sec-link" data-paper-card="' + esc(cid) + '" href="#/card?mode=flash&card=' + encodeURIComponent(cid) + '">卡 ' + esc(cid) + '</a>';
+    }).join('') + '</div>';
+  }
+  return h + '</div>';
+}
+function renderPaper(){
+  const p = paperData();
+  if(!p) return;
+  const st = loadPaperState();
+  $('#paperTitle').textContent = p.title || '真题演练';
+  const badge = $('#paperBadge');
+  if(badge){ badge.textContent = p.badge || ''; badge.hidden = !p.badge; }
+  $('#paperNote').textContent = p.note || '';
+  let html = '';
+  (p.groups || []).forEach(function(g, gi){
+    html += '<section class="paper-group"><div class="paper-group-head"><h3>' + esc(g.title) + '</h3><span>' + esc(g.note || '') + '</span></div>';
+    (g.items || []).forEach(function(it, ii){
+      const key = gi + '-' + ii;
+      const jv = st.judge[key];
+      const cls = g.kind === 'judge' && typeof jv === 'boolean' ? (jv === !it.wrong ? ' good' : ' bad') : '';
+      html += '<article class="paper-item' + cls + '" data-key="' + key + '" data-kind="' + esc(g.kind) + '" data-wrong="' + (it.wrong ? '1' : '0') + '">' +
+        '<div class="paper-q"><span class="paper-no">' + (ii + 1) + '</span><span class="paper-text">' + md(it.q) + '</span><span class="paper-score">' + (g.score || '') + ' 分</span></div>';
+      if(g.kind === 'judge'){
+        html += '<div class="paper-actions">' +
+          '<button class="btn' + (jv === true ? ' on' : '') + '" type="button" data-judge="1" data-key="' + key + '">对</button>' +
+          '<button class="btn' + (jv === false ? ' on' : '') + '" type="button" data-judge="0" data-key="' + key + '">错</button>' +
+          '<button class="btn" type="button" data-toggle="' + key + '">看答案</button></div>';
+      } else {
+        html += '<textarea class="paper-input" rows="2" data-input="' + key + '" placeholder="先写要点，再看答案">' + esc(st.text[key] || '') + '</textarea>' +
+          '<div class="paper-actions"><button class="btn" type="button" data-toggle="' + key + '">参考答案</button>' + paperEvalHTML(key) + '</div>';
+      }
+      html += paperAnswerHTML(it, g.kind) + '</article>';
+    });
+    html += '</section>';
+  });
+  $('#paperBody').innerHTML = html;
+  updatePaperFoot();
+}
+function updatePaperFoot(){
+  const st = loadPaperState();
+  const items = paperItems();
+  let total = 0, got = 0, done = 0;
+  items.forEach(function(x){
+    const s = x.g.score || 0;
+    total += s;
+    if(x.kind === 'judge'){
+      const v = st.judge[x.key];
+      if(typeof v === 'boolean'){ done++; if(v === !x.it.wrong) got += s; }
+    } else {
+      const v = st.eval[x.key];
+      if(v){ done++; got += v === 'full' ? s : (v === 'half' ? s / 2 : 0); }
+    }
+  });
+  const foot = $('#paperFoot');
+  if(foot) foot.innerHTML = '<span>自评 <b>' + got + '</b> / ' + total + ' 分 · 已评 ' + done + ' / ' + items.length + ' 题</span><span class="spacer"></span><button class="btn" type="button" id="paperReset">清空本卷作答</button>';
+}
+function openPaper(){
+  const m = $('#paperModal');
+  if(!m) return;
+  paperLastFocus = document.activeElement;
+  paperState = null;
+  m.hidden = false;
+  document.body.classList.add('modal-open');
+  renderPaper();
+  const c = $('#paperClose');
+  if(c) c.focus();
+}
+function closePaper(){
+  const m = $('#paperModal');
+  if(!m || m.hidden) return;
+  m.hidden = true;
+  document.body.classList.remove('modal-open');
+  if(paperLastFocus && paperLastFocus.focus){ try { paperLastFocus.focus(); } catch(e){} }
+}
+function bindPaper(){
+  const m = $('#paperModal');
+  if(!m) return;
+  m.addEventListener('click', function(e){
+    if(e.target === m){ closePaper(); return; }
+    if(e.target.closest('#paperClose')){ closePaper(); return; }
+    if(e.target.closest('[data-paper-card]')){ closePaper(); return; }
+    if(e.target.closest('#paperReset')){
+      if(!confirm('清空本卷的自评、判断和作答？')) return;
+      const st = loadPaperState();
+      st.eval = {}; st.judge = {}; st.text = {};
+      savePaperState(); renderPaper(); return;
+    }
+    const t = e.target.closest('[data-toggle]');
+    if(t){
+      const item = t.closest('.paper-item');
+      if(!item) return;
+      item.classList.toggle('show');
+      const on = item.classList.contains('show');
+      t.textContent = on ? '收起答案' : (item.getAttribute('data-kind') === 'judge' ? '看答案' : '参考答案');
+      return;
+    }
+    const j = e.target.closest('[data-judge]');
+    if(j){
+      const item = j.closest('.paper-item');
+      const key = j.getAttribute('data-key');
+      const val = j.getAttribute('data-judge') === '1';
+      const right = (val === (item.getAttribute('data-wrong') !== '1'));
+      const st = loadPaperState();
+      st.judge[key] = val;
+      savePaperState();
+      item.classList.remove('good', 'bad');
+      item.classList.add(right ? 'good' : 'bad', 'show');
+      item.querySelectorAll('[data-judge]').forEach(function(b){
+        b.classList.toggle('on', (b.getAttribute('data-judge') === '1') === val);
+      });
+      updatePaperFoot();
+      return;
+    }
+    const ev = e.target.closest('[data-eval]');
+    if(ev){
+      const st = loadPaperState();
+      const key = ev.getAttribute('data-key');
+      st.eval[key] = ev.getAttribute('data-eval');
+      savePaperState();
+      const group = ev.closest('.paper-eval');
+      if(group) group.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === ev); });
+      updatePaperFoot();
+      return;
+    }
+  });
+  m.addEventListener('input', function(e){
+    const ta = e.target.closest('.paper-input');
+    if(!ta) return;
+    loadPaperState().text[ta.getAttribute('data-input')] = ta.value;
+    clearTimeout(paperSaveTimer);
+    paperSaveTimer = setTimeout(savePaperState, 250);
+  });
+}
 /* ---------------- global keys / boot ---------------- */
 function replaceHashSilent(hash){
   if(location.hash === hash) return;
@@ -2049,10 +2277,13 @@ function globalKey(e){
   const tag = ae ? ae.tagName : '';
   const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   const searchOpen = !$('#searchModal').hidden;
+  const paperOpen = !$('#paperModal').hidden;
   if(e.key === 'Escape'){
+    if(paperOpen){ closePaper(); return; }
     if(searchOpen){ closeSearch(); return; }
     if(!$('#lightbox').hidden){ closeLightbox(); return; }
   }
+  if(paperOpen) return;
   if((e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === 'k'){
     e.preventDefault(); openSearch(); return;
   }
@@ -2095,8 +2326,11 @@ function bindGlobal(){
   if(lbClose) lbClose.addEventListener('click', closeLightbox);
   const lb = $('#lightbox');
   if(lb) lb.addEventListener('click', function(e){ if(e.target === lb) closeLightbox(); });
+  bindPaper();
   document.addEventListener('keydown', globalKey);
   document.addEventListener('click', function(e){
+    const pb = e.target.closest && e.target.closest('[data-paper-open]');
+    if(pb){ openPaper(); return; }
     const a = e.target.closest && e.target.closest('a[data-doc-return]');
     if(!a) return;
     const y = docReturnY(a.getAttribute('href'));
