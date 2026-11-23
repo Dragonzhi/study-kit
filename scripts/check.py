@@ -315,8 +315,8 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                     continue
                 for gi, g in enumerate(groups):
                     gp = f"{pp}.groups[{gi}]"
-                    if g.get("kind") not in ("short", "judge", "essay"):
-                        errors.append(f"{gp}.kind 必须是 short/judge/essay")
+                    if g.get("kind") not in ("short", "judge", "essay", "choice"):
+                        errors.append(f"{gp}.kind 必须是 short/judge/essay/choice")
                     if not _text(g.get("title")):
                         errors.append(f"{gp}.title 不能为空")
                     items = g.get("items")
@@ -332,6 +332,17 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                                 errors.append(f"{ip}.wrong 必须是布尔值")
                             if it.get("wrong") and not _text(it.get("fix")):
                                 warnings.append(f"{ip} 错项缺少 fix 改正文本")
+                        elif g.get("kind") == "choice":
+                            opts = it.get("options")
+                            if not isinstance(opts, list) or len(opts) < 2:
+                                errors.append(f"{ip}.options 至少要有 2 个选项")
+                            elif not all(_text(o) for o in opts):
+                                errors.append(f"{ip}.options 每个选项都要有文字")
+                            ans = it.get("answer")
+                            if not isinstance(ans, int) or isinstance(ans, bool):
+                                errors.append(f"{ip}.answer 必须是正确选项的下标（整数）")
+                            elif isinstance(opts, list) and not (0 <= ans < len(opts)):
+                                errors.append(f"{ip}.answer 下标越界：{ans}")
                         else:
                             if not isinstance(it.get("a"), list) or not it["a"]:
                                 errors.append(f"{ip}.a 必须是非空数组")

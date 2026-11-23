@@ -320,6 +320,36 @@
      ]
     }
    ]
+  },
+  {
+   "id": "paper-demo-2",
+   "title": "示例真题·第二卷",
+   "badge": "样例",
+   "note": "用于验证多套卷切换与选择题自动判分。",
+   "groups": [
+    {
+     "kind": "choice",
+     "title": "单项选择题",
+     "score": 2,
+     "note": "1 × 2 分",
+     "items": [
+      {
+       "q": "HBase 的数据坐标是下列哪一组？",
+       "options": [
+        "行键、列族、列限定符、时间戳",
+        "行键、列、值、时间戳",
+        "表、行、列族、Region",
+        "列族、列限定符、MemStore、StoreFile"
+       ],
+       "answer": 0,
+       "explain": "HBase 用行键、列族、列限定符、时间戳四维唯一定位一个单元格。",
+       "cards": [
+        "5-01"
+       ]
+      }
+     ]
+    }
+   ]
   }
  ],
  "conflicts": [

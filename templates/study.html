@@ -365,7 +365,19 @@ td{color:var(--body)}
 .res-type{font-size:10px;color:var(--brand-ink);background:var(--brand-soft);border-radius:3px;padding:0 5px;margin-right:6px}
 .modal-hint{border-top:1px solid var(--line);padding:8px 16px;font-size:11px;color:var(--faint);display:flex;gap:14px;flex-wrap:wrap}
 .modal-hint kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line);border-radius:3px;padding:0 4px}
-.paper-open{margin-top:12px;display:inline-flex;align-items:center;gap:6px}
+.paper-open{margin-top:12px;margin-right:8px;display:inline-flex;align-items:center;gap:6px}
+.paper-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.paper-tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.paper-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.paper-choice{display:grid;gap:6px;margin-top:10px}
+.paper-choice button{display:flex;gap:8px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 10px;font-size:13px;color:var(--body);cursor:pointer;font-family:inherit;line-height:1.6}
+.paper-choice button:hover{border-color:var(--brand);background:var(--brand-soft)}
+.paper-choice button.on{border-color:var(--brand);background:var(--brand-soft)}
+.paper-choice button.right{border-color:#b7dfc0;background:#f4fbf5}
+.paper-choice button.wrong{border-color:#f1c9c5;background:#fffafa}
+.paper-choice .opt-key{flex:0 0 auto;font-family:var(--mono);font-size:12px;color:var(--faint);padding-top:1px}
+.paper-choice button.right .opt-key{color:#1f8a4c}
+.paper-choice button.wrong .opt-key{color:#c0392b}
 .modal-open{overflow:hidden}
 .paper-modal{position:fixed;inset:0;z-index:110;background:rgba(16,24,40,.45);padding:4vh 16px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}
 .paper-modal[hidden]{display:none}
@@ -719,6 +731,7 @@ td{color:var(--body)}
     <div class="paper-head">
       <h2 id="paperTitle">真题演练</h2>
       <span class="tag" id="paperBadge" hidden></span>
+      <div class="paper-tabs" id="paperTabs" role="tablist" aria-label="真题套卷"></div>
       <span class="spacer"></span>
       <button class="btn" type="button" id="paperClose" aria-label="关闭真题演练"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>关闭</button>
     </div>
@@ -1078,12 +1091,17 @@ function examHTML(){
   if(ex.types) facts.push('<span class="exam-fact"><b>题型</b>' + esc(ex.types) + '</span>');
   if(ex.scope) facts.push('<span class="exam-fact"><b>范围</b>' + esc(ex.scope) + '</span>');
   if(ex.excluded) facts.push('<span class="exam-fact"><b>不考</b>' + esc(ex.excluded) + '</span>');
-  const paper = paperData();
-  const paperBtn = paper ? '<button class="btn paper-open" type="button" data-paper-open>' + iconHTML('pencil') + '真题演练 · ' + paperItems().length + ' 题</button>' : '';
+  const paperBtn = PAPERS.map(function(p, i){
+    return '<button class="btn paper-open" type="button" data-paper-open="' + i + '">' + iconHTML('pencil') + esc(p.title || '真题演练') + ' · ' + paperItems(i).length + ' 题</button>';
+  }).join('');
   return '<div class="exam-card">' +
     '<div><div class="exam-head"><span class="label">' + iconHTML('calendar-days') + '考试</span><span class="exam-date">' + esc(label) + '</span>' +
     (ex.dateNote ? '<span class="exam-note">' + esc(ex.dateNote) + '</span>' : '') + '</div>' +
     '<div class="exam-facts">' + facts.join('') + '</div>' + paperBtn + '</div>' + count + '</div>';
+}
+function cnNum(n){
+  const d = ['零','一','二','三','四','五','六','七','八','九','十'];
+  return (n >= 1 && n <= 10) ? d[n] : String(n);
 }
 function weightHTML(w){
   if(!w) return '';
@@ -1157,7 +1175,7 @@ function renderHome(){
     '<span><b>' + CH.length + '</b> 章</span><span><b>' + ALL_SECTIONS.length + '</b> 节讲义</span><span><b>' + ALL_CARDS.length + '</b> 张卡</span><span><b>' + LESSONS.length + '</b> 节微课</span></div>' +
     '</div></div>' + ex + '</header>' +
     '<div class="home-grid"><div class="home-main">' +
-    '<div class="section-label"><h2>六章 · 从总览到考点</h2><span>点章进入讲义</span></div>' +
+    '<div class="section-label"><h2>' + esc(cnNum(CH.length)) + '章 · 从总览到考点</h2><span>点章进入讲义</span></div>' +
     '<div class="ch-list">' + chapters + '</div>' +
     '<div class="home-foot">内容依据课件与课堂笔记整理；卡片出处见各卡底部。当前掌握 ' + pr.done + '/' + pr.total + '。</div>' +
     '</div><aside class="rail">' + railHTML() + '</aside></div></div>';
@@ -2093,23 +2111,36 @@ function onAfterPrint(){
 }
 
 /* ---------------- paper ---------------- */
-let paperState = null, paperLastFocus = null, paperSaveTimer = null;
+const PAPERS = D.papers || [];
+let paperIndex = 0;
+let paperStates = {};
+let paperLastFocus = null;
+let paperSaveTimer = null;
 
-function paperKey(){ return 'study-kit:v2:paper:' + (D.course || 'course'); }
-function paperData(){ return (D.papers && D.papers[0]) || null; }
-function loadPaperState(){
-  if(paperState) return paperState;
-  try { paperState = JSON.parse(localStorage.getItem(paperKey())) || {}; } catch(e){ paperState = {}; }
-  paperState.eval = paperState.eval || {};
-  paperState.judge = paperState.judge || {};
-  paperState.text = paperState.text || {};
-  return paperState;
+function choiceKey(i){ return String.fromCharCode(65 + (i || 0)); }
+function activePaper(){ return PAPERS[paperIndex] || null; }
+function currentPid(){ const p = activePaper(); return (p && p.id) || ('p' + paperIndex); }
+function paperKey(pid){ return 'study-kit:v2:paper:' + (D.course || 'course') + ':' + (pid || 'p0'); }
+function paperData(idx){ return PAPERS[(idx == null ? paperIndex : idx)] || null; }
+function loadPaperState(pid){
+  pid = pid || currentPid();
+  if(paperStates[pid]) return paperStates[pid];
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(paperKey(pid))) || {}; } catch(e){ st = {}; }
+  st.eval = st.eval || {};
+  st.judge = st.judge || {};
+  st.text = st.text || {};
+  st.choice = st.choice || {};
+  paperStates[pid] = st;
+  return st;
 }
-function savePaperState(){
-  try { localStorage.setItem(paperKey(), JSON.stringify(loadPaperState())); } catch(e){}
+function savePaperState(pid){
+  pid = pid || currentPid();
+  const st = loadPaperState(pid);
+  try { localStorage.setItem(paperKey(pid), JSON.stringify({eval:st.eval, judge:st.judge, text:st.text, choice:st.choice})); } catch(e){}
 }
-function paperItems(){
-  const p = paperData(), out = [];
+function paperItems(idx){
+  const p = paperData(idx), out = [];
   if(!p) return out;
   (p.groups || []).forEach(function(g, gi){
     (g.items || []).forEach(function(it, ii){ out.push({g:g, gi:gi, ii:ii, it:it, key:gi+'-'+ii, kind:g.kind}); });
@@ -2128,6 +2159,9 @@ function paperAnswerHTML(it, kind){
   if(kind === 'judge'){
     h += '<div class="paper-verdict">' + (it.wrong ? '× 错误' : '√ 正确') + '</div>';
     if(it.fix) h += '<p>' + md(it.fix) + '</p>';
+  } else if(kind === 'choice'){
+    h += '<div class="paper-verdict">√ 正确答案：' + choiceKey(it.answer) + '</div>';
+    if(it.explain) h += '<p>' + md(it.explain) + '</p>';
   } else {
     h += '<ul>' + (it.a || []).map(function(x){ return '<li>' + md(x) + '</li>'; }).join('') + '</ul>';
   }
@@ -2138,10 +2172,21 @@ function paperAnswerHTML(it, kind){
   }
   return h + '</div>';
 }
+function renderPaperTabs(){
+  const el = $('#paperTabs');
+  if(!el) return;
+  if(PAPERS.length < 2){ el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = PAPERS.map(function(p, i){
+    const on = i === paperIndex ? ' on' : '';
+    return '<button type="button" class="' + on.trim() + '" data-paper-tab="' + i + '" aria-selected="' + (i === paperIndex) + '">' + esc(p.title) + '</button>';
+  }).join('');
+}
 function renderPaper(){
-  const p = paperData();
+  const p = activePaper();
   if(!p) return;
   const st = loadPaperState();
+  renderPaperTabs();
   $('#paperTitle').textContent = p.title || '真题演练';
   const badge = $('#paperBadge');
   if(badge){ badge.textContent = p.badge || ''; badge.hidden = !p.badge; }
@@ -2152,14 +2197,30 @@ function renderPaper(){
     (g.items || []).forEach(function(it, ii){
       const key = gi + '-' + ii;
       const jv = st.judge[key];
-      const cls = g.kind === 'judge' && typeof jv === 'boolean' ? (jv === !it.wrong ? ' good' : ' bad') : '';
-      html += '<article class="paper-item' + cls + '" data-key="' + key + '" data-kind="' + esc(g.kind) + '" data-wrong="' + (it.wrong ? '1' : '0') + '">' +
+      const isChoice = g.kind === 'choice' && Array.isArray(it.options);
+      const cv = isChoice ? st.choice[key] : undefined;
+      let cls = '';
+      if(g.kind === 'judge' && typeof jv === 'boolean') cls = (jv === !it.wrong ? ' good' : ' bad');
+      if(isChoice && typeof cv === 'number') cls = (cv === it.answer ? ' good' : ' bad');
+      if((g.kind === 'judge' && typeof jv === 'boolean') || (isChoice && typeof cv === 'number')) cls += ' show';
+      html += '<article class="paper-item' + cls + '" data-key="' + key + '" data-kind="' + esc(g.kind) + '" data-wrong="' + (it.wrong ? '1' : '0') + '"' +
+        (isChoice ? ' data-answer="' + it.answer + '"' : '') + '>' +
         '<div class="paper-q"><span class="paper-no">' + (ii + 1) + '</span><span class="paper-text">' + md(it.q) + '</span><span class="paper-score">' + (g.score || '') + ' 分</span></div>';
       if(g.kind === 'judge'){
         html += '<div class="paper-actions">' +
           '<button class="btn' + (jv === true ? ' on' : '') + '" type="button" data-judge="1" data-key="' + key + '">对</button>' +
           '<button class="btn' + (jv === false ? ' on' : '') + '" type="button" data-judge="0" data-key="' + key + '">错</button>' +
           '<button class="btn" type="button" data-toggle="' + key + '">看答案</button></div>';
+      } else if(isChoice){
+        html += '<div class="paper-choice">' + it.options.map(function(op, oi){
+          let c = '';
+          if(typeof cv === 'number'){
+            if(oi === it.answer) c = ' right';
+            if(oi === cv) c = (oi === it.answer ? ' right' : ' wrong') + ' on';
+          }
+          return '<button type="button" class="' + c.trim() + '" data-choice="' + oi + '" data-key="' + key + '">' +
+            '<span class="opt-key">' + choiceKey(oi) + '</span><span>' + md(op) + '</span></button>';
+        }).join('') + '</div>';
       } else {
         html += '<textarea class="paper-input" rows="2" data-input="' + key + '" placeholder="先写要点，再看答案">' + esc(st.text[key] || '') + '</textarea>' +
           '<div class="paper-actions"><button class="btn" type="button" data-toggle="' + key + '">参考答案</button>' + paperEvalHTML(key) + '</div>';
@@ -2181,6 +2242,9 @@ function updatePaperFoot(){
     if(x.kind === 'judge'){
       const v = st.judge[x.key];
       if(typeof v === 'boolean'){ done++; if(v === !x.it.wrong) got += s; }
+    } else if(x.kind === 'choice' && Array.isArray(x.it.options)){
+      const v = st.choice[x.key];
+      if(typeof v === 'number'){ done++; if(v === x.it.answer) got += s; }
     } else {
       const v = st.eval[x.key];
       if(v){ done++; got += v === 'full' ? s : (v === 'half' ? s / 2 : 0); }
@@ -2189,11 +2253,11 @@ function updatePaperFoot(){
   const foot = $('#paperFoot');
   if(foot) foot.innerHTML = '<span>自评 <b>' + got + '</b> / ' + total + ' 分 · 已评 ' + done + ' / ' + items.length + ' 题</span><span class="spacer"></span><button class="btn" type="button" id="paperReset">清空本卷作答</button>';
 }
-function openPaper(){
+function openPaper(idx){
   const m = $('#paperModal');
   if(!m) return;
+  if(typeof idx === 'number' && idx >= 0 && idx < PAPERS.length) paperIndex = idx;
   paperLastFocus = document.activeElement;
-  paperState = null;
   m.hidden = false;
   document.body.classList.add('modal-open');
   renderPaper();
@@ -2214,10 +2278,16 @@ function bindPaper(){
     if(e.target === m){ closePaper(); return; }
     if(e.target.closest('#paperClose')){ closePaper(); return; }
     if(e.target.closest('[data-paper-card]')){ closePaper(); return; }
+    const tab = e.target.closest('[data-paper-tab]');
+    if(tab){
+      const ti = parseInt(tab.getAttribute('data-paper-tab'), 10);
+      if(!isNaN(ti) && ti !== paperIndex){ paperIndex = ti; renderPaper(); }
+      return;
+    }
     if(e.target.closest('#paperReset')){
       if(!confirm('清空本卷的自评、判断和作答？')) return;
       const st = loadPaperState();
-      st.eval = {}; st.judge = {}; st.text = {};
+      st.eval = {}; st.judge = {}; st.text = {}; st.choice = {};
       savePaperState(); renderPaper(); return;
     }
     const t = e.target.closest('[data-toggle]');
@@ -2227,6 +2297,28 @@ function bindPaper(){
       item.classList.toggle('show');
       const on = item.classList.contains('show');
       t.textContent = on ? '收起答案' : (item.getAttribute('data-kind') === 'judge' ? '看答案' : '参考答案');
+      return;
+    }
+    const ch = e.target.closest('[data-choice]');
+    if(ch){
+      const item = ch.closest('.paper-item');
+      if(!item) return;
+      const key = ch.getAttribute('data-key');
+      const oi = parseInt(ch.getAttribute('data-choice'), 10);
+      const ans = parseInt(item.getAttribute('data-answer'), 10);
+      const st = loadPaperState();
+      st.choice[key] = oi;
+      savePaperState();
+      const right = oi === ans;
+      item.classList.remove('good', 'bad');
+      item.classList.add(right ? 'good' : 'bad', 'show');
+      item.querySelectorAll('[data-choice]').forEach(function(b){
+        const o = parseInt(b.getAttribute('data-choice'), 10);
+        b.classList.remove('on', 'right', 'wrong');
+        if(o === ans) b.classList.add('right');
+        if(o === oi){ b.classList.add('on'); if(!right) b.classList.add('wrong'); }
+      });
+      updatePaperFoot();
       return;
     }
     const j = e.target.closest('[data-judge]');
@@ -2330,7 +2422,7 @@ function bindGlobal(){
   document.addEventListener('keydown', globalKey);
   document.addEventListener('click', function(e){
     const pb = e.target.closest && e.target.closest('[data-paper-open]');
-    if(pb){ openPaper(); return; }
+    if(pb){ openPaper(parseInt(pb.getAttribute('data-paper-open') || '0', 10)); return; }
     const a = e.target.closest && e.target.closest('a[data-doc-return]');
     if(!a) return;
     const y = docReturnY(a.getAttribute('href'));
