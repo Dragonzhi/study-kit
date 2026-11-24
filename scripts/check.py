@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img"}
+BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img", "intuition"}
 SCREEN_TYPES = {"hook", "concept", "example", "check", "summary"}
 TAGS = {"必背", "对比", "机制", "应用", "易错", "计算"}
 WEIGHTS = {"高", "中", "低"}
@@ -53,6 +53,8 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
     meta = data.get("meta")
     if meta is not None and not _obj(meta):
         errors.append("meta 必须是对象")
+    if _obj(meta) and "mode" in meta and meta.get("mode") not in ("cram", "deep"):
+        errors.append("meta.mode 只能是 cram 或 deep")
     exam = (meta or {}).get("exam") if _obj(meta) else None
     if exam is not None:
         if not _obj(exam):
@@ -213,6 +215,12 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                 warnings.append(f"{kp}.hot 建议显式写 true/false")
             if "optional" in k and not isinstance(k.get("optional"), bool):
                 warnings.append(f"{kp}.optional 建议 true/false")
+            if "level" in k and k.get("level") not in ("A", "B", "C"):
+                errors.append(f"{kp}.level 只能是 A/B/C")
+            if k.get("level") in ("A", "B") and not _text(k.get("why")):
+                errors.append(f"{kp}.level={k.get('level')} 时必须写 why（题号或页码依据）")
+            if "why" in k and not isinstance(k.get("why"), str):
+                errors.append(f"{kp}.why 必须是字符串")
             if "secId" in k:
                 sid = k.get("secId")
                 if not _text(sid) or not ID_RE.match(sid):
@@ -371,7 +379,10 @@ def stats(data: dict) -> dict:
         "sections": sum(len(c.get("sections", [])) for c in chs),
         "cards": len(cards),
         "hot": sum(1 for k in cards if k.get("hot")),
+        "level_a": sum(1 for k in cards if k.get("level") == "A"),
+        "level_b": sum(1 for k in cards if k.get("level") == "B"),
         "optional": sum(1 for k in cards if k.get("optional")),
+        "intuitions": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "intuition"),
         "summaries": sum(1 for c in chs for s in c.get("sections", []) if s.get("summary")),
         "svgs": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "svg"),
         "imgs": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "img"),

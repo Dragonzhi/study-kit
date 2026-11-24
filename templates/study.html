@@ -74,6 +74,8 @@ code{font-family:var(--mono);font-size:.92em;background:var(--canvas);border:1px
 .hero h1{font-size:40px;line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:8px 0 10px}
 .hero-sub{font-size:14px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
 .hero-sub b{color:var(--body);font-weight:500}
+.mode-chip{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;color:#8a6410;background:#fdf0c9;border:1px solid #f2e2b0;border-radius:999px;padding:4px 12px}
+.mode-chip .icon{width:14px;height:14px}
 .exam-card{border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:26px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:#fff}
 .exam-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .exam-head .label{font-size:12px;color:var(--muted);letter-spacing:.08em}
@@ -178,6 +180,11 @@ td{color:var(--body)}
 .exam .tag{margin-right:8px}
 .trap{background:var(--hot-soft);border-left:2px solid var(--hot);padding:10px 14px;margin:16px 0;font-size:15px;line-height:1.7;border-radius:0 4px 4px 0;color:var(--body)}
 .trap b{color:var(--hot);font-weight:600}
+.intuition{background:#fffbeb;border:1px solid #f2e2b0;border-left:3px solid #d99b1c;padding:11px 14px;margin:14px 0;font-size:15px;line-height:1.75;border-radius:0 4px 4px 0;color:#4a3a12}
+.intuition .lbl{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:#8a6410;background:#fdf0c9;border-radius:3px;padding:1px 6px;margin-right:8px;vertical-align:1px;font-weight:600}
+.tag.lv-a{background:#fdecea;color:#b42318;border:1px solid #f3c9c4}
+.tag.lv-b{background:#fff7ed;color:#b45309;border:1px solid #f0d9c4}
+.card-why{font-size:12.5px;line-height:1.6;color:var(--muted);margin:0 0 10px;padding-left:10px;border-left:2px solid var(--line2)}
 .quote{margin:16px 0;padding:12px 16px;background:var(--canvas);border-left:2px solid var(--line2);font-size:15.5px;line-height:1.75;color:var(--body)}
 .quote::before{content:"“";color:var(--faint);font-size:22px;line-height:0;vertical-align:-4px;margin-right:2px}
 .quote::after{content:"”";color:var(--faint);font-size:22px;line-height:0;vertical-align:-4px;margin-left:2px}
@@ -453,7 +460,7 @@ td{color:var(--body)}
   .print-sec table{font-size:9pt}
   .print-sec .figure{break-inside:avoid}
   .print-sec .figure img,.print-sec .figure svg{max-width:100%}
-  .print-sec .exam,.print-sec .trap,.print-sec .def,.print-sec .quote{break-inside:avoid;font-size:9.5pt;padding:6px 9px}
+  .print-sec .exam,.print-sec .trap,.print-sec .def,.print-sec .quote,.print-sec .intuition{break-inside:avoid;font-size:9.5pt;padding:6px 9px}
   .print-card{break-inside:avoid;border-bottom:1px solid #ddd;padding:8px 0}
   .print-card h3{font-size:10.5pt;margin:0 0 4px}
   .print-card ul{margin:0 0 4px;padding-left:16px}
@@ -774,6 +781,7 @@ CH.forEach(function(c){
   c.lessons.forEach(function(l){ l.chId = c.id; l.chNum = c.num; l.chTitle = c.title; });
 });
 const ALL_CARDS = CH.reduce(function(a,c){ return a.concat(c.cards); }, []);
+const HAS_LEVELS = ALL_CARDS.some(function(k){ return k.level === 'A' || k.level === 'B'; });
 const ALL_SECTIONS = CH.reduce(function(a,c){ return a.concat(c.sections); }, []);
 const LESSONS = CH.reduce(function(a,c){ return a.concat(c.lessons); }, []);
 const CH_BY_ID = {}; CH.forEach(function(c){ CH_BY_ID[c.id] = c; });
@@ -929,6 +937,24 @@ function tagClass(t){
   return ({'必背':'must','对比':'cmp','机制':'mech','应用':'app','易错':'trap','计算':'calc'})[t] || 'app';
 }
 function tagHTML(t){ return t ? '<span class="tag ' + tagClass(t) + '">' + esc(t) + '</span>' : ''; }
+function levelBadge(k){
+  if(!k) return '';
+  if(k.level === 'A') return '<span class="tag lv-a">真题</span>';
+  if(k.level === 'B') return '<span class="tag lv-b">回忆版</span>';
+  return k.hot ? '<span class="tag hot">高频</span>' : '';
+}
+function whyHTML(k){
+  return (k && k.why) ? '<div class="card-why">依据：' + esc(k.why) + '</div>' : '';
+}
+function modeChipHTML(){
+  const m = D.meta || {};
+  if(!m.modeLabel) return '';
+  const a = ALL_CARDS.filter(function(k){ return k.level === 'A'; }).length;
+  const b = ALL_CARDS.filter(function(k){ return k.level === 'B'; }).length;
+  const detail = a || b ? ' · A 级 ' + a + ' 条 / B 级 ' + b + ' 条' : '';
+  return '<div class="mode-chip" title="' + esc(m.modeNote || '') + '">' + iconHTML('target') +
+    esc(m.modeLabel) + '模式' + detail + '</div>';
+}
 function daysUntil(dateStr){
   if(!dateStr) return null;
   const d = new Date(dateStr + 'T00:00:00');
@@ -1252,9 +1278,9 @@ function chapterRowHTML(c){
   const pct = nCards ? Math.round(done / nCards * 100) : 0;
   return '<a class="ch-row" href="#/doc/' + esc(c.id) + '">' +
     '<span class="ch-num">' + pad2(c.num) + '</span>' +
-    '<div class="ch-body"><div class="ch-title-row"><span class="ch-icon">' + iconHTML(c.icon || 'book-open') + '</span><span class="ch-title">' + esc(c.title) + '</span>' + weightHTML(c.weight) + '</div>' +
+    '<div class="ch-body"><div class="ch-title-row"><span class="ch-icon">' + iconHTML(c.icon || 'book-open') + '</span><span class="ch-title">' + esc(c.title) + '</span>' + (HAS_LEVELS ? '' : weightHTML(c.weight)) + '</div>' +
     '<p class="ch-excerpt">' + md(c.lead || '') + '</p>' +
-    '<div class="ch-stats"><span><b>' + nSec + '</b> 节</span><span><b>' + nCards + '</b> 卡</span><span><b>' + nHot + '</b> 高频</span><span>' + (nLes ? '<b>' + nLes + '</b> 微课' : '无微课') + '</span><span>' + (c.range ? esc(c.range) : '') + '</span></div>' +
+    '<div class="ch-stats"><span><b>' + nSec + '</b> 节</span><span><b>' + nCards + '</b> 卡</span><span><b>' + nHot + '</b> 真题</span><span>' + (nLes ? '<b>' + nLes + '</b> 微课' : '无微课') + '</span><span>' + (c.range ? esc(c.range) : '') + '</span></div>' +
     '<div class="ch-bar"><i style="width:' + pct + '%"></i></div></div>' +
     '<span class="ch-arrow" aria-hidden="true">' + iconHTML('chevron-right') + '</span></a>';
 }
@@ -1266,7 +1292,7 @@ function mustCards(){
 function mustItemHTML(k){
   return '<a class="must-item" href="#/card?mode=flash&card=' + encodeURIComponent(k.id) + '">' +
     '<div class="must-q">' + md(k.q) + '</div>' +
-    '<div class="must-meta">第 ' + k.chNum + ' 章 · ' + esc(k.tag || '考点') + (k.optional ? ' · 拓展' : '') + '</div></a>';
+    '<div class="must-meta">' + (k.why ? esc(k.why) : '第 ' + k.chNum + ' 章 · ' + esc(k.tag || '考点')) + (k.optional ? ' · 拓展' : '') + '</div></a>';
 }
 function todayCards(){
   return ALL_CARDS.filter(function(k){ return k.hot && !k.optional && masteryOf(k.id) !== 2; }).slice(0, 3);
@@ -1276,11 +1302,21 @@ function railHTML(){
   const today = todayCards();
   const conflicts = D.conflicts || [];
   const pr = updateProgress();
+  const nA = ALL_CARDS.filter(function(k){ return k.level === 'A'; }).length;
+  const nB = ALL_CARDS.filter(function(k){ return k.level === 'B'; }).length;
   let html = '';
-  html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('flame') + '高频必背</span><small>Top ' + must.length + '</small></h3><div class="rail-list">' +
-    (must.length ? must.map(mustItemHTML).join('') : '<div class="rail-empty">暂无高频卡</div>') + '</div></div>';
+  html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('flame') + '真题命中</span><small>共 ' + nA + ' 条 · 列前 ' + must.length + '</small></h3><div class="rail-list">' +
+    (must.length ? must.map(mustItemHTML).join('') : '<div class="rail-empty">暂无有真题依据的卡</div>') +
+    (nA || nB ? '<div class="rail-empty">A＝原卷考过，B＝回忆版考过；其余 ' + (ALL_CARDS.length - nA - nB) + ' 张按章过一遍即可</div>' : '') + '</div></div>';
+  const intu = ALL_SECTIONS.filter(function(s){ return (s.blocks || []).some(function(b){ return b.t === 'intuition'; }); });
+  if(intu.length){
+    html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('circle-help') + '看不懂就看这里</span><small>' + intu.length + ' 节人话</small></h3><div class="rail-list">' +
+      intu.slice(0, 7).map(function(s){
+        return '<a class="conflict" href="#/doc/' + encodeURIComponent(s.chId) + '/' + encodeURIComponent(s.id) + '"><b>' + esc(s.title) + '</b><br>第 ' + s.chNum + ' 章</a>';
+      }).join('') + '</div></div>';
+  }
   html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('target') + '今天先复习</span><small>3 张</small></h3><div class="rail-list">' +
-    (today.length ? today.map(mustItemHTML).join('') : '<div class="rail-empty">高频卡都掌握了，去闪卡里过未掌握的。</div>') + '</div></div>';
+    (today.length ? today.map(mustItemHTML).join('') : '<div class="rail-empty">真题卡都掌握了，去闪卡里过未掌握的。</div>') + '</div></div>';
   html += '<div class="rail-card"><h3><span class="h3-label">' + iconHTML('gauge') + '掌握情况</span><small>共 ' + pr.total + ' 张</small></h3>' +
     '<div class="rail-list"><div class="conflict"><b>' + pr.done + '</b> 已掌握</div><div class="conflict"><b>' + pr.blur + '</b> 模糊</div><div class="conflict"><b>' + (pr.total - pr.done - pr.blur) + '</b> 未学</div></div></div>';
   if(conflicts.length){
@@ -1308,6 +1344,7 @@ function renderHome(){
     '<h1>' + esc(D.course || '学习') + '</h1>' +
     '<div class="hero-sub">' + sub.map(function(x){ return '<span>' + x + '</span>'; }).join('') +
     '<span><b>' + CH.length + '</b> 章</span><span><b>' + ALL_SECTIONS.length + '</b> 节讲义</span><span><b>' + ALL_CARDS.length + '</b> 张卡</span><span><b>' + LESSONS.length + '</b> 节微课</span></div>' +
+    modeChipHTML() +
     '</div></div>' + ex + '</header>' +
     '<div class="home-grid"><div class="home-main">' +
     '<div class="section-label"><h2>' + esc(cnNum(CH.length)) + '章 · 从总览到考点</h2><span>点章进入讲义</span></div>' +
@@ -1345,7 +1382,7 @@ function chapterStats(ch){
   const parts = [];
   parts.push('<span><b>' + ch.sections.length + '</b> 节</span>');
   parts.push('<span><b>' + ch.cards.length + '</b> 卡</span>');
-  parts.push('<span><b>' + hot + '</b> 高频</span>');
+  parts.push('<span><b>' + hot + '</b> 真题</span>');
   parts.push('<span>' + (ch.lessons.length ? '<b>' + ch.lessons.length + '</b> 节微课' : '暂无微课') + '</span>');
   parts.push('<span>已掌握 <b>' + done + '/' + ch.cards.length + '</b></span>');
   if(ch.weight) parts.push('<span>' + weightHTML(ch.weight) + '</span>');
@@ -1388,6 +1425,7 @@ function blockHTML(b){
     case 'def':
       return '<div class="def">' + (b.term ? '<div class="def-term">' + md(b.term) + '</div>' : '') + '<p>' + md(b.x) + '</p></div>';
     case 'quote': return '<blockquote class="quote">' + md(b.x) + '</blockquote>';
+    case 'intuition': return '<div class="intuition"><span class="lbl">人话</span>' + md(b.x) + '</div>';
     case 'trap': return '<div class="trap"><b>易错</b> ' + md(b.x) + '</div>';
     case 'exam': return '<div class="exam">' + tagHTML(b.tag || '考点') + md(b.x) + '</div>';
     case 'svg':
@@ -1628,7 +1666,7 @@ function renderChips(){
   let html = st.map(function(x){
     return '<button class="chip' + (CF.status === x[0] ? ' on' : '') + '" data-status="' + x[0] + '">' + x[1] + ' <span class="n">' + x[2] + '</span></button>';
   }).join('');
-  html += '<button class="chip' + (CF.hot ? ' on' : '') + '" data-hot="1">只看高频 <span class="n">' + c.hot + '</span></button>';
+  html += '<button class="chip' + (CF.hot ? ' on' : '') + '" data-hot="1">只看真题 <span class="n">' + c.hot + '</span></button>';
   const host = $('#statusChips');
   if(host) host.innerHTML = html;
 
@@ -1696,9 +1734,9 @@ function cardHTML(k){
   const sec = k.secId ? SEC_BY_ID[k.secId] : null;
   const dot = m === 2 ? '<span class="dot m2" aria-label="已掌握"></span>' : (m === 1 ? '<span class="dot m1" aria-label="模糊"></span>' : '');
   let badges = tagHTML(k.tag);
-  if(k.hot) badges += '<span class="tag hot">高频</span>';
+  badges += levelBadge(k);
   if(k.optional) badges += '<span class="tag opt">拓展</span>';
-  let body = '<ul>' + (k.a || []).map(function(x){ return '<li>' + md(x) + '</li>'; }).join('') + '</ul>';
+  let body = whyHTML(k) + '<ul>' + (k.a || []).map(function(x){ return '<li>' + md(x) + '</li>'; }).join('') + '</ul>';
   if(k.table) body += tableHTML(k.table);
   if(k.tip) body += '<div class="tip"><b>提示</b> ' + md(k.tip) + '</div>';
   body += '<div class="card-foot"><span class="src">' + esc(k.src || '') + '</span>' +
@@ -1836,9 +1874,9 @@ function renderFlash(list){
     '<div class="flash-top"><span>闪卡 · 第 ' + ch.num + ' 章 · ' + esc(ch.title) + '</span><span>' + (idx + 1) + ' / ' + list.length + '</span></div>' +
     '<div class="flash-progress"><i style="width:' + pct + '%"></i></div>' +
     '<article class="flash"><div class="flash-meta"><span class="idx">' + esc(k.id) + '</span>' + tagHTML(k.tag) +
-      (k.hot ? '<span class="tag hot">高频</span>' : '') + (k.optional ? '<span class="tag opt">拓展</span>' : '') +
+      levelBadge(k) + (k.optional ? '<span class="tag opt">拓展</span>' : '') +
       '<span>' + (m === 2 ? '已掌握' : (m === 1 ? '模糊' : '未学')) + '</span></div>' +
-    '<h2 class="flash-q">' + md(k.q) + '</h2>' +
+    '<h2 class="flash-q">' + md(k.q) + '</h2>' + whyHTML(k) +
     '<div class="flash-answer"' + answer + '><ul>' + (k.a || []).map(function(x){ return '<li>' + md(x) + '</li>'; }).join('') + '</ul>' +
       (k.table ? tableHTML(k.table) : '') + (k.tip ? '<div class="tip"><b>提示</b> ' + md(k.tip) + '</div>' : '') +
       '<span class="src">' + esc(k.src || '') + '</span></div>' +
@@ -2212,6 +2250,7 @@ function printCardHTML(k){
   return '<div class="print-card"><h3>' + esc(k.id) + ' · ' + md(k.q) + '</h3><ul>' +
     (k.a || []).map(function(x){ return '<li>' + md(x) + '</li>'; }).join('') + '</ul>' +
     (k.tip ? '<p>提示：' + md(k.tip) + '</p>' : '') +
+    (k.why ? '<p class="src">依据：' + esc(k.why) + '</p>' : '') +
     '<div class="src">' + esc(k.src || '') + '</div></div>';
 }
 function buildPrint(){
