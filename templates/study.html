@@ -78,6 +78,7 @@ code{font-family:var(--mono);font-size:.92em;background:var(--canvas);border:1px
 .exam-facts{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:10px}
 .exam-fact{font-size:13px;color:var(--body)}
 .exam-fact b{color:var(--ink);font-weight:500;margin-right:4px}
+.exam-advice{margin-top:9px;font-size:12.5px;line-height:1.7;color:var(--muted);padding-left:10px;border-left:2px solid var(--line)}
 .countdown{text-align:right;padding-left:20px;border-left:1px solid var(--line)}
 .countdown b{display:block;font-size:36px;line-height:1;color:var(--brand);font-weight:700;font-variant-numeric:tabular-nums}
 .countdown span{font-size:12px;color:var(--muted)}
@@ -1091,13 +1092,15 @@ function examHTML(){
   if(ex.types) facts.push('<span class="exam-fact"><b>题型</b>' + esc(ex.types) + '</span>');
   if(ex.scope) facts.push('<span class="exam-fact"><b>范围</b>' + esc(ex.scope) + '</span>');
   if(ex.excluded) facts.push('<span class="exam-fact"><b>不考</b>' + esc(ex.excluded) + '</span>');
+  if(ex.grading) facts.push('<span class="exam-fact"><b>成绩</b>' + esc(ex.grading) + '</span>');
+  const advice = ex.advice ? '<div class="exam-advice">' + esc(ex.advice) + '</div>' : '';
   const paperBtn = PAPERS.map(function(p, i){
     return '<button class="btn paper-open" type="button" data-paper-open="' + i + '">' + iconHTML('pencil') + esc(p.title || '真题演练') + ' · ' + paperItems(i).length + ' 题</button>';
   }).join('');
   return '<div class="exam-card">' +
     '<div><div class="exam-head"><span class="label">' + iconHTML('calendar-days') + '考试</span><span class="exam-date">' + esc(label) + '</span>' +
     (ex.dateNote ? '<span class="exam-note">' + esc(ex.dateNote) + '</span>' : '') + '</div>' +
-    '<div class="exam-facts">' + facts.join('') + '</div>' + paperBtn + '</div>' + count + '</div>';
+    '<div class="exam-facts">' + facts.join('') + '</div>' + advice + paperBtn + '</div>' + count + '</div>';
 }
 function cnNum(n){
   const d = ['零','一','二','三','四','五','六','七','八','九','十'];
@@ -1124,8 +1127,8 @@ function chapterRowHTML(c){
     '<span class="ch-arrow" aria-hidden="true">' + iconHTML('chevron-right') + '</span></a>';
 }
 function mustCards(){
-  const primary = ALL_CARDS.filter(function(k){ return k.hot && k.tag === '必背'; });
-  const extra = ALL_CARDS.filter(function(k){ return k.hot && k.tag !== '必背'; });
+  const primary = ALL_CARDS.filter(function(k){ return k.hot && !k.optional && k.tag === '必背'; });
+  const extra = ALL_CARDS.filter(function(k){ return k.hot && !k.optional && k.tag !== '必背'; });
   return primary.concat(extra).slice(0, 8);
 }
 function mustItemHTML(k){
@@ -1134,7 +1137,7 @@ function mustItemHTML(k){
     '<div class="must-meta">第 ' + k.chNum + ' 章 · ' + esc(k.tag || '考点') + (k.optional ? ' · 拓展' : '') + '</div></a>';
 }
 function todayCards(){
-  return ALL_CARDS.filter(function(k){ return k.hot && masteryOf(k.id) !== 2; }).slice(0, 3);
+  return ALL_CARDS.filter(function(k){ return k.hot && !k.optional && masteryOf(k.id) !== 2; }).slice(0, 3);
 }
 function railHTML(){
   const must = mustCards();
