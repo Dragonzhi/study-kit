@@ -22,7 +22,11 @@ a{color:var(--brand);text-decoration:none}
 a:hover{text-decoration:underline}
 button{font-family:inherit}
 code{font-family:var(--mono);font-size:.92em;background:var(--canvas);border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--ink)}
-.term{font-style:normal;font-weight:500;color:var(--brand-ink);border-bottom:1px dashed var(--brand-line);cursor:help}
+.term{font-style:normal;font-weight:500;color:var(--brand-ink);border-bottom:1px dashed var(--brand-line);cursor:pointer;border-radius:2px;padding:0 1px}
+.term:hover,.term:focus-visible{background:var(--brand-soft);border-bottom-style:solid}
+.term-tip{position:fixed;z-index:400;max-width:320px;background:var(--ink);color:#fff;font-size:12.5px;line-height:1.65;padding:8px 11px;border-radius:6px;box-shadow:0 10px 28px rgba(16,24,40,.22);pointer-events:none}
+.term-tip[hidden]{display:none}
+.term-tip b{color:#fff;font-weight:600;display:block;margin-bottom:2px;font-size:11.5px;letter-spacing:.04em;opacity:.72}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip{position:absolute;left:12px;top:-48px;z-index:200;background:var(--ink);color:#fff;padding:8px 14px;border-radius:4px;font-size:13px}
 .skip:focus{top:12px}
@@ -457,6 +461,7 @@ td{color:var(--body)}
   .print-card .src{font-size:8pt;color:#777}
   #printArea .ask,#printArea .sec-links,#printArea .doc-pager,#printArea .ch-tools,#printArea .zoom{display:none!important}
   #printArea a{color:#111;text-decoration:none}
+  #printArea .term{border-bottom:0;color:#111;cursor:auto}
   @page{size:A4;margin:14mm}
 }
 
@@ -746,6 +751,7 @@ td{color:var(--body)}
   <img id="lbImg" alt="">
 </div>
 <div id="printArea"></div>
+<div class="term-tip" id="termTip" role="tooltip" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 
@@ -783,8 +789,134 @@ function esc(s){
 function md(s){
   return esc(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[\[([^\]]+)\]\]/g, '<em class="term">$1</em>')
+    .replace(/\[\[([^\]]+)\]\]/g, function(_, t){ return termHTML(t); })
     .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+function unescHTML(s){
+  return String(s == null ? '' : s)
+    .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+}
+/* 术语：能查到定义就出释义，查不到就退化为「全书查找」入口，不做假解释 */
+let TERM_INDEX = null;
+function trimTip(s){
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > 116 ? t.slice(0, 114) + '…' : t;
+}
+/* 前缀匹配要卡词边界：P 不能命中 Paxos，CP 不能命中 CPU，Region 不能命中 RegionServer */
+function startsWithTerm(text, key){
+  if(String(text).indexOf(key) !== 0) return false;
+  const next = String(text).charAt(key.length);
+  return !next || !/[A-Za-z0-9]/.test(next);
+}
+function buildTermIndex(){
+  const idx = Object.create(null);
+  if(typeof CH === 'undefined' || !CH || !CH.length) return idx;
+  const terms = Object.create(null);
+  CH.forEach(function(ch){
+    (ch.sections || []).forEach(function(s){
+      (s.blocks || []).forEach(function(b){
+        const raw = JSON.stringify(b) || '';
+        const found = raw.match(/\[\[[^\]]+\]\]/g) || [];
+        found.forEach(function(x){ terms[x.slice(2, -2)] = 1; });
+      });
+    });
+    (ch.cards || []).forEach(function(k){
+      const raw = JSON.stringify(k) || '';
+      (raw.match(/\[\[[^\]]+\]\]/g) || []).forEach(function(x){ terms[x.slice(2, -2)] = 1; });
+    });
+  });
+  const defs = [];
+  CH.forEach(function(ch){
+    (ch.sections || []).forEach(function(s){
+      (s.blocks || []).forEach(function(b){
+        if(!b) return;
+        if(b.t === 'def' && b.term && b.x){
+          defs.push({ term: String(b.term).trim(), text: plain(b.x), rank: 0 });
+        }
+        if(b.t === 'kv' && Array.isArray(b.items)){
+          b.items.forEach(function(it){
+            if(it && it.k && it.v) defs.push({ term: String(it.k).trim(), text: plain(it.v), rank: 1 });
+          });
+        }
+        if((b.t === 'ul' || b.t === 'ol') && Array.isArray(b.items)){
+          b.items.forEach(function(it){
+            const m = String(it == null ? '' : it).match(/^\*\*([^*]{1,24})\*\*\s*[：:]\s*(.+)$/);
+            if(m) defs.push({ term: m[1].trim(), text: plain(m[2]), rank: 1 });
+          });
+        }
+        if(b.t === 'table' && Array.isArray(b.rows)){
+          b.rows.forEach(function(r){
+            if(!Array.isArray(r) || r.length < 2) return;
+            const k = String(r[0] == null ? '' : r[0]).replace(/\*\*/g, '').trim();
+            if(!k || k.length > 16) return;
+            const txt = r.slice(1, 3).map(function(x){ return plain(x); }).filter(Boolean).join('；');
+            if(txt) defs.push({ term: k, text: txt, rank: 2 });
+          });
+        }
+      });
+    });
+  });
+  const cards = (typeof ALL_CARDS === 'undefined') ? [] : ALL_CARDS;
+  Object.keys(terms).forEach(function(t){
+    const key = t.trim();
+    if(!key) return;
+    let tip = '';
+    let kind = '';
+    const exact = defs.filter(function(x){ return x.term === key; }).sort(function(a, b){ return a.rank - b.rank; })[0];
+    const loose = (!exact && key.length >= 3)
+      ? defs.filter(function(x){ return x.rank === 0 && x.term.indexOf(key) >= 0; })[0]
+      : null;
+    const source = exact || loose;
+    if(source){ tip = source.text; kind = source.rank === 0 ? '定义' : '讲义要点'; }
+    if(!tip){
+      let best = null;
+      cards.forEach(function(k){
+        const q = plain(k.q || '').replace(/\s+/g, '');
+        const hit = q.indexOf('什么是' + key) >= 0 || q.indexOf(key + '是什么') >= 0 ||
+                    q.indexOf('简述' + key) >= 0 || startsWithTerm(q, key);
+        if(!hit) return;
+        if(!best || q.length < best.q.length) best = { q: q, card: k };
+      });
+      if(best && best.card && Array.isArray(best.card.a) && best.card.a.length){
+        tip = plain(best.card.a[0]);
+        kind = '卡片要点';
+      }
+    }
+    if(!tip){
+      let best = null;
+      cards.forEach(function(k){
+        if(!Array.isArray(k.a)) return;
+        k.a.forEach(function(line){
+          const t = plain(line).replace(/^[\s　]+/, '');
+          if(!startsWithTerm(t, key) || t.length <= key.length + 2) return;
+          if(!best || t.length < best.length) best = t;
+        });
+      });
+      if(best){ tip = best; kind = '卡片要点'; }
+    }
+    let nSec = 0;
+    let nCard = 0;
+    CH.forEach(function(ch){
+      (ch.sections || []).forEach(function(s){ if((JSON.stringify(s.blocks || []) || '').indexOf(key) >= 0) nSec++; });
+      (ch.cards || []).forEach(function(k){ if((JSON.stringify(k) || '').indexOf(key) >= 0) nCard++; });
+    });
+    idx[key] = { tip: trimTip(tip), kind: kind, nSec: nSec, nCard: nCard };
+  });
+  return idx;
+}
+function termIndex(){
+  if(!TERM_INDEX) TERM_INDEX = buildTermIndex();
+  return TERM_INDEX;
+}
+function termHTML(escapedTerm){
+  const key = String(unescHTML(escapedTerm)).trim();
+  const entry = termIndex()[key];
+  const tip = entry && entry.tip ? entry.tip : '';
+  const kind = entry && entry.kind ? entry.kind : '';
+  const nav = entry ? (entry.nSec + '/' + entry.nCard) : '';
+  return '<em class="term" tabindex="0" role="button" data-term="' + esc(key) + '"' +
+    (tip ? ' data-tip="' + esc(tip) + '" data-kind="' + esc(kind) + '"' : ' data-nav="' + esc(nav) + '"') + '>' +
+    escapedTerm + '</em>';
 }
 function plain(s){
   return String(s == null ? '' : s)
@@ -1981,15 +2113,16 @@ function buildSearchIndex(){
   });
   return index;
 }
-function openSearch(){
+function openSearch(prefill){
   if(!SEARCH_INDEX) SEARCH_INDEX = buildSearchIndex();
   lastFocus = document.activeElement;
   const m = $('#searchModal');
   if(!m) return;
   m.hidden = false;
+  const q = String(prefill == null ? '' : prefill);
   const input = $('#searchInput');
-  if(input){ input.value = ''; input.focus(); }
-  renderSearch('');
+  if(input){ input.value = q; input.focus(); }
+  renderSearch(q);
 }
 function closeSearch(){
   const m = $('#searchModal');
@@ -2401,9 +2534,81 @@ function globalKey(e){
     if(e.key === 'ArrowRight'){ microStep(1); return; }
   }
 }
+/* ---------------- 术语提示 ---------------- */
+function hideTermTip(){
+  const tip = $('#termTip');
+  if(tip) tip.hidden = true;
+}
+function showTermTip(el){
+  const tip = $('#termTip');
+  if(!tip || !el) return;
+  const text = el.getAttribute('data-tip');
+  const kind = el.getAttribute('data-kind') || '';
+  const term = el.getAttribute('data-term') || '';
+  if(text){
+    tip.innerHTML = (kind ? '<b>' + esc(kind) + '</b>' : '') + esc(text);
+  } else {
+    const parts = String(el.getAttribute('data-nav') || '').split('/');
+    const hasCount = parts.length === 2 && parts[1] !== '' && term.length > 1;
+    const body = hasCount
+      ? '「' + esc(term) + '」出现在 ' + parts[0] + ' 个小节、' + parts[1] + ' 张卡片里，点开查看'
+      : '点开在全书里查找「' + esc(term) + '」';
+    tip.innerHTML = '<b>全书查找</b>' + body;
+  }
+  tip.hidden = false;
+  const r = el.getBoundingClientRect();
+  const tw = tip.offsetWidth;
+  const th = tip.offsetHeight;
+  const left = clamp(r.left + r.width / 2 - tw / 2, 8, window.innerWidth - tw - 8);
+  let top = r.bottom + 8;
+  if(top + th > window.innerHeight - 8) top = r.top - th - 8;
+  tip.style.left = Math.round(left) + 'px';
+  tip.style.top = Math.round(Math.max(8, top)) + 'px';
+}
+function openTermSearch(el){
+  if(!el) return;
+  hideTermTip();
+  openSearch(el.getAttribute('data-term') || el.textContent || '');
+}
+function bindTerms(){
+  document.addEventListener('mouseover', function(e){
+    const el = e.target.closest && e.target.closest('.term[data-term]');
+    if(el) showTermTip(el);
+  });
+  document.addEventListener('mouseout', function(e){
+    const el = e.target.closest && e.target.closest('.term[data-term]');
+    if(el && !(e.relatedTarget && el.contains(e.relatedTarget))) hideTermTip();
+  });
+  document.addEventListener('focusin', function(e){
+    const el = e.target.closest && e.target.closest('.term[data-term]');
+    if(el) showTermTip(el);
+  });
+  document.addEventListener('focusout', function(e){
+    if(e.target.closest && e.target.closest('.term[data-term]')) hideTermTip();
+  });
+  document.addEventListener('click', function(e){
+    const el = e.target.closest && e.target.closest('.term[data-term]');
+    if(!el) return;
+    const sel = window.getSelection ? String(window.getSelection()) : '';
+    if(sel.length > 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openTermSearch(el);
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest && e.target.closest('.term[data-term]');
+    if(!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openTermSearch(el);
+  }, true);
+  window.addEventListener('scroll', hideTermTip, {passive: true, capture: true});
+  window.addEventListener('resize', hideTermTip);
+}
 function bindGlobal(){
   const searchBtn = $('#searchBtn');
-  if(searchBtn) searchBtn.addEventListener('click', openSearch);
+  if(searchBtn) searchBtn.addEventListener('click', function(){ openSearch(); });
   const modal = $('#searchModal');
   if(modal) modal.addEventListener('click', function(e){ if(e.target === modal) closeSearch(); });
   const input = $('#searchInput');
@@ -2422,6 +2627,7 @@ function bindGlobal(){
   const lb = $('#lightbox');
   if(lb) lb.addEventListener('click', function(e){ if(e.target === lb) closeLightbox(); });
   bindPaper();
+  bindTerms();
   document.addEventListener('keydown', globalKey);
   document.addEventListener('click', function(e){
     const pb = e.target.closest && e.target.closest('[data-paper-open]');
