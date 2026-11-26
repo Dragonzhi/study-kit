@@ -133,6 +133,18 @@
         {
           "id": "ch5-1",
           "title": "HBase 数据模型",
+          "marks": [
+            {
+              "find": "HBase 逻辑上像一张表，物理上是一个多维映射。",
+              "shape": "box",
+              "note": "这一句就是总纲"
+            },
+            {
+              "find": "无数据类型，视为 byte[]",
+              "shape": "underline",
+              "note": "只存字节，类型靠上层"
+            }
+          ],
           "blocks": [
             {
               "t": "intuition",
@@ -170,6 +182,18 @@
             {
               "t": "trap",
               "x": "三层寻址是 ZooKeeper → -ROOT- → .META.，方向别写反。"
+            },
+            {
+              "t": "map",
+              "root": "HBase 数据模型",
+              "caption": "四维坐标：表由行键、列族、列限定符、时间戳共同定位。",
+              "nodes": [
+                { "id": "table", "p": "__root", "label": "表 Table", "note": "行的集合" },
+                { "id": "row", "p": "table", "label": "行键 RowKey", "note": "唯一、按字典序" },
+                { "id": "cf", "p": "table", "label": "列族 ColumnFamily", "note": "访问控制单元" },
+                { "id": "cell", "p": "table", "label": "单元格 Cell", "note": "行 + 列族 + 限定符" },
+                { "id": "ts", "p": "cell", "label": "时间戳", "note": "保留多个版本" }
+              ]
             }
           ],
           "summary": "这一节的一句话结论：先看场景，再记定义与对比。",
@@ -206,6 +230,10 @@
                 "关键在于**格式化**：所有行必须有完全相同的字段，哪怕这一行用不上。",
                 "- 好处是规整：外键、JOIN、事务、约束都很稳",
                 "- 代价是僵硬：改结构就得动整张表的数据"
+              ],
+              "marks": [
+                { "find": "所有行必须有完全相同的字段", "shape": "box", "note": "这就是僵硬的根源" },
+                { "find": "改结构就得动整张表的数据", "shape": "underline", "note": "停机 4 小时的真相" }
               ]
             },
             {

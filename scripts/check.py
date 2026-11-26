@@ -10,10 +10,11 @@ import re
 import sys
 from pathlib import Path
 
-BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img", "intuition"}
+BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img", "intuition", "map"}
 SCREEN_TYPES = {"hook", "concept", "example", "check", "summary"}
 TAGS = {"必背", "对比", "机制", "应用", "易错", "计算"}
 WEIGHTS = {"高", "中", "低"}
+MARK_SHAPES = {"circle", "box", "underline"}
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]*$")
 ICON_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _ICON_CACHE = None
@@ -37,6 +38,113 @@ def _text(v) -> bool:
 
 def _obj(v) -> bool:
     return isinstance(v, dict)
+
+
+def _plain_markup(s: str) -> str:
+    """把 md 行内标记去掉，得到渲染后的近似纯文本，用来核对圈画锚点。"""
+    s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+    s = re.sub(r"\[\[([^\]]+)\]\]", r"\1", s)
+    return s.replace("`", "")
+
+
+def _block_text(b) -> str:
+    """抽出一个块里会渲染成文字的部分。"""
+    if not _obj(b):
+        return ""
+    parts = []
+    for key in ("x", "term", "caption"):
+        if _text(b.get(key)):
+            parts.append(b[key])
+    for it in b.get("items") or []:
+        if isinstance(it, str):
+            parts.append(it)
+        elif _obj(it):
+            parts.extend(str(x) for x in (it.get("k"), it.get("v")) if _text(x))
+    if isinstance(b.get("head"), list):
+        parts.extend(str(x) for x in b["head"] if _text(x))
+    for row in b.get("rows") or []:
+        if isinstance(row, list):
+            parts.extend(str(x) for x in row if _text(x))
+    return "".join(parts)
+
+
+def _check_map(defn, where: str, errors: list, warnings: list, sec_ids: set) -> None:
+    if not _obj(defn):
+        errors.append(f"{where} 必须是对象")
+        return
+    if not _text(defn.get("root")):
+        errors.append(f"{where}.root 不能为空")
+    nodes = defn.get("nodes")
+    if not isinstance(nodes, list) or len(nodes) < 2:
+        errors.append(f"{where}.nodes 至少要有两个节点")
+        return
+    ids, rows = set(), []
+    for ni, n in enumerate(nodes):
+        np_ = f"{where}.nodes[{ni}]"
+        if not _obj(n):
+            errors.append(f"{np_} 必须是对象")
+            continue
+        nid = n.get("id")
+        if nid == "__root":
+            errors.append(f"{np_}.id 不能用保留字 __root")
+        elif not _text(nid) or not ID_RE.match(str(nid)):
+            errors.append(f"{np_}.id 必须是英文/数字 id")
+        elif nid in ids:
+            errors.append(f"{np_}.id 重复：{nid}")
+        else:
+            ids.add(nid)
+        if not _text(n.get("label")):
+            errors.append(f"{np_}.label 不能为空")
+        elif len(n["label"]) > 24:
+            warnings.append(f"{np_}.label 有 {len(n['label'])} 字，导图节点建议不超过 12 字")
+        if n.get("sec") and n["sec"] not in sec_ids:
+            errors.append(f"{np_}.sec 指向不存在的小节：{n['sec']}（点节点会跳空）")
+        rows.append((nid, n.get("p")))
+    for nid, par in rows:
+        if par is not None and par != "__root" and par not in ids:
+            errors.append(f"{where}.nodes[{nid}].p 指向不存在的节点：{par}")
+    parent = {nid: par for nid, par in rows if _text(nid)}
+    for nid in parent:
+        seen, cur, depth = set(), nid, 0
+        while cur in parent and parent.get(cur) not in (None, "__root"):
+            if cur in seen:
+                errors.append(f"{where} 的父指针成环：{nid}")
+                break
+            seen.add(cur)
+            cur = parent[cur]
+            depth += 1
+            if depth > 8:
+                errors.append(f"{where} 层级过深（>8），导图会挤成一团")
+                break
+    if defn.get("caption") and len(str(defn["caption"])) > 60:
+        warnings.append(f"{where}.caption 偏长，导图说明建议一句话")
+
+
+def _check_marks(marks, where: str, text: str, errors: list, warnings: list) -> None:
+    if not isinstance(marks, list) or not marks:
+        errors.append(f"{where}.marks 必须是非空数组")
+        return
+    if len(marks) > 3:
+        warnings.append(f"{where} 有 {len(marks)} 处圈画，超过 3 处会把重点淹掉")
+    plain = _plain_markup(text)
+    for mi, m in enumerate(marks):
+        mp = f"{where}.marks[{mi}]"
+        if not _obj(m):
+            errors.append(f"{mp} 必须是对象")
+            continue
+        find = m.get("find")
+        if not _text(find):
+            errors.append(f"{mp}.find 不能为空（要锚在正文里真实出现的一句话）")
+        elif find not in plain:
+            errors.append(f"{mp}.find 在正文里找不到：{find}（渲染后会按第一个匹配处圈画）")
+        shape = m.get("shape", "circle")
+        if shape not in MARK_SHAPES:
+            errors.append(f"{mp}.shape 不支持：{shape}（可选 {sorted(MARK_SHAPES)}）")
+        if "note" in m:
+            if not _text(m["note"]):
+                warnings.append(f"{mp}.note 为空")
+            elif len(m["note"]) > 40:
+                warnings.append(f"{mp}.note 有 {len(m['note'])} 字，便签建议不超过 20 字")
 
 
 def validate(data: dict) -> tuple[list[str], list[str]]:
@@ -184,6 +292,11 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                         for ri, row in enumerate(rows):
                             if not isinstance(row, list) or len(row) != len(head):
                                 errors.append(f"{bp}.rows[{ri}] 列数与 head 不一致")
+                if t == "map":
+                    _check_map(b, bp, errors, warnings, set(sec_map.keys()))
+            if "marks" in s:
+                sec_text = "".join(_block_text(b) for b in blocks if _obj(b))
+                _check_marks(s["marks"], sp, sec_text, errors, warnings)
 
         cards = ch.get("cards", [])
         if not isinstance(cards, list):
@@ -294,6 +407,11 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                             ans = q.get("answer")
                             if not isinstance(ans, int) or not (0 <= ans < len(opts or [])):
                                 errors.append(f"{qp}.answer 必须是有效选项下标")
+                if "map" in s:
+                    _check_map(s["map"], f"{sp}.map", errors, warnings, set(sec_map.keys()))
+                if "marks" in s:
+                    screen_text = (s.get("title") or "") + "".join(str(x) for x in (s.get("body") or []))
+                    _check_marks(s["marks"], sp, screen_text, errors, warnings)
 
     # 卡片与小节双向一致性
     all_cards = {k.get("id") for ch in chapters for k in (ch.get("cards") or []) if _obj(k)}
@@ -383,6 +501,10 @@ def stats(data: dict) -> dict:
         "level_b": sum(1 for k in cards if k.get("level") == "B"),
         "optional": sum(1 for k in cards if k.get("optional")),
         "intuitions": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "intuition"),
+        "maps": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "map")
+        + sum(1 for c in chs for l in c.get("lessons", []) for s in l.get("screens", []) if s.get("map")),
+        "marks": sum(len(s.get("marks") or []) for c in chs for s in c.get("sections", []))
+        + sum(len(s.get("marks") or []) for c in chs for l in c.get("lessons", []) for s in l.get("screens", [])),
         "summaries": sum(1 for c in chs for s in c.get("sections", []) if s.get("summary")),
         "svgs": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "svg"),
         "imgs": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "img"),

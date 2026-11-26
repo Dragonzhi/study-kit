@@ -49,7 +49,7 @@ code{font-family:var(--mono);font-size:.92em;background:var(--canvas);border:1px
 .brand-text b{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-text small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .view-tabs{display:flex;gap:2px;align-self:stretch}
-.tab{border:0;background:none;padding:0 14px;cursor:pointer;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px}
+.tab{border:0;background:none;padding:0 14px;cursor:pointer;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .tab:hover{color:var(--ink)}
 .tab.on{color:var(--ink);font-weight:500;border-bottom-color:var(--brand)}
 .tab small{font-size:11px;color:var(--faint);font-weight:400}
@@ -196,6 +196,51 @@ td{color:var(--body)}
 .figcaption{font-size:12px;line-height:1.6;color:var(--muted);margin-top:8px}
 .svg-fig{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:10px 12px}
 .svg-fig svg{display:block;width:100%;min-width:620px;height:auto}
+/* ---------- mind map ---------- */
+.map-fig{position:relative;margin:24px 0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px 14px}
+.map-head{display:flex;align-items:center;gap:8px;min-height:24px;margin:0 0 4px}
+.map-head .mt{font-size:11.5px;letter-spacing:.08em;color:var(--faint);font-weight:600}
+.map-replay{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;color:var(--muted);font-family:inherit;font-size:11.5px;line-height:1.6;border-radius:999px;padding:2px 9px;cursor:pointer}
+.map-replay:hover{color:var(--brand-ink);border-color:#c7d2fe;background:var(--brand-soft)}
+.map-replay .icon{width:12px;height:12px}
+.map-scroll{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.map-canvas{position:relative}
+.map-edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.map-edge{fill:none;stroke:#c3ccd9;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s ease}
+.map-node{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;text-align:left;font-family:inherit;opacity:0;transform:translateX(-7px);transition:opacity .38s ease,transform .46s cubic-bezier(.2,.85,.25,1),border-color .18s,box-shadow .18s}
+.map-node .nl{display:block;font-size:13.5px;line-height:1.35;color:var(--body);white-space:nowrap}
+.map-node .nn{display:block;font-size:11.5px;line-height:1.3;color:var(--faint);white-space:nowrap}
+.map-node.d0{background:var(--brand);border-color:var(--brand)}
+.map-node.d0 .nl{color:#fff;font-weight:600;font-size:14px}
+.map-node.d0 .nn{color:rgba(255,255,255,.78)}
+.map-node.d1{background:var(--brand-soft);border-color:#d6e0ff}
+.map-node.d1 .nl{color:var(--brand-ink);font-weight:600}
+.map-node.d1 .nn{color:#6a78bd}
+.map-node.d2{background:#fbfcfe}
+.map-node[data-sec]{cursor:pointer}
+.map-node[data-sec] .nl{text-decoration:underline dotted;text-decoration-color:#c2c9e4;text-underline-offset:3px}
+.map-node[data-sec]:hover .nl{text-decoration-color:var(--brand)}
+.map-node[data-sec]:hover{border-color:var(--brand);box-shadow:0 3px 12px rgba(84,105,212,.13)}
+.map-node[data-sec]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.map-fig.in .map-node{opacity:1;transform:none}
+.map-fig.in .map-edge{stroke-dashoffset:0}
+.map-fig.noanim .map-node,.map-fig.noanim .map-edge{transition:none!important}
+.map-fig.resetting .map-node,.map-fig.resetting .map-edge{transition:none!important}
+.map-hint{display:none;font-size:11.5px;line-height:1.6;color:#8a6410;background:#fdf0c9;border-radius:999px;padding:1px 8px}
+.map-fig.is-scroll .map-hint{display:inline-block}
+.map-fig.is-scroll .map-scroll{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+/* ---------- ink marks：圈画与引线便签 ---------- */
+.ink-host{position:relative}
+.ink-layer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:2}
+.ink-mark{fill:none;stroke:#cf5340;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .55s ease,opacity .22s ease}
+.ink-mark.on{opacity:.9}
+.ink-lead{fill:none;stroke:#cf5340;stroke-width:1.3;opacity:0;transition:opacity .3s ease .1s}
+.ink-lead.on{opacity:.55}
+.ink-dot{fill:#cf5340;opacity:0;transition:opacity .3s ease}
+.ink-dot.on{opacity:.9}
+.ink-note{position:absolute;z-index:3;max-width:230px;background:#fff8e6;border:1px solid #efd9ad;border-radius:8px;padding:5px 9px;font-size:12.5px;line-height:1.5;color:#6b4a10;box-shadow:0 3px 10px rgba(107,74,16,.09);opacity:0;transform:translateY(3px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.ink-note.on{opacity:1;transform:none}
+.mark-target{border-radius:2px}
 .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .sec-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:12px}
 .src{color:var(--faint)}
@@ -467,6 +512,8 @@ td{color:var(--body)}
   .print-card li{font-size:9.5pt;line-height:1.5}
   .print-card .src{font-size:8pt;color:#777}
   #printArea .ask,#printArea .sec-links,#printArea .doc-pager,#printArea .ch-tools,#printArea .zoom{display:none!important}
+  #printArea .map-replay,#printArea .map-hint{display:none!important}
+  #printArea .map-scroll{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
   #printArea a{color:#111;text-decoration:none}
   #printArea .term{border-bottom:0;color:#111;cursor:auto}
   @page{size:A4;margin:14mm}
@@ -544,7 +591,7 @@ td{color:var(--body)}
   .head-actions{gap:6px}
   .icon-btn kbd{display:none}
   .view-tabs{order:3;width:100%;overflow-x:auto;border-top:1px solid var(--line);margin-top:2px}
-  .tab{padding:10px 12px;font-size:13.5px}
+  .tab{padding:10px 10px;font-size:13px}
   .tab .icon{width:15px;height:15px}
   .icon-btn .icon{width:14px;height:14px}
   .ch-icon .icon{width:16px;height:16px}
@@ -1430,6 +1477,7 @@ function blockHTML(b){
     case 'exam': return '<div class="exam">' + tagHTML(b.tag || '考点') + md(b.x) + '</div>';
     case 'svg':
       return '<figure class="figure svg-fig">' + (b.x || '') + (b.caption ? '<figcaption class="figcaption">' + md(b.caption) + '</figcaption>' : '') + '</figure>';
+    case 'map': return mapFigureHTML(b);
     case 'img':
       if(!b.src) return '';
       return '<figure class="figure"><button class="zoom" type="button" data-src="' + esc(b.src) + '" aria-label="查看大图"><img loading="lazy" src="' + esc(b.src) + '" alt="' + esc(b.caption || '') + '"></button>' +
@@ -1437,6 +1485,471 @@ function blockHTML(b){
     default: return b.x ? '<p>' + md(b.x) + '</p>' : '';
   }
 }
+/* ---------------- mind map ----------------
+   数据只说「谁挂在谁下面」，坐标由渲染层量字宽后算。
+   画法：左根右枝，按叶子顺序排 y，父节点居中于子节点；边用贝塞尔，逐层生长。 */
+const MAP_FONT = '"PingFang SC","Microsoft YaHei",sans-serif';
+function r1(x){ return Math.round(x * 10) / 10; }
+function onScreen(el){
+  if(!el || !el.isConnected) return false;
+  const r = el.getBoundingClientRect();
+  return r.bottom > 90 && r.top < (window.innerHeight || 800) - 20;
+}
+/* IntersectionObserver 在后台标签页会被节流；滚动时兜底检查一次，保证内容不会停在透明态 */
+function watchReveal(){
+  if(watchReveal._on) return;
+  watchReveal._on = true;
+  let raf = 0;
+  function run(){
+    raf = 0;
+    INK_HOSTS = INK_HOSTS.filter(function(h){ return h.isConnected; });
+    INK_HOSTS.forEach(function(h){ if(!h.__inked && onScreen(h)) playInk(h); });
+    1227('.map-fig').forEach(function(f){ if(!f.classList.contains('in') && onScreen(f)) playMap(f); });
+  }
+  function kick(){ if(!raf) raf = requestAnimationFrame(run); }
+  window.addEventListener('scroll', kick, {passive: true});
+  window.addEventListener('resize', kick);
+}
+function mapCtx(){
+  if(!mapCtx._c) mapCtx._c = document.createElement('canvas').getContext('2d');
+  return mapCtx._c;
+}
+function mapFigureHTML(b){
+  const def = {root: b.root || '', nodes: b.nodes || []};
+  const cap = b.caption || b.title || '';
+  return '<figure class="figure map-fig" data-map="' + esc(JSON.stringify(def)) + '">' +
+    '<div class="map-head"><span class="mt">一张图</span><span class="map-hint">可横滑查看</span>' +
+      '<button class="map-replay" type="button">' + iconHTML('rotate-ccw') + '重播</button></div>' +
+    '<div class="map-scroll"><div class="map-canvas"></div></div>' +
+    (cap ? '<figcaption class="figcaption">' + md(cap) + '</figcaption>' : '') + '</figure>';
+}
+function layoutMap(def){
+  const raw = [{id: '__root', label: def.root || '', p: null, depth: 0}].concat(def.nodes || []);
+  const byId = {}, kids = {};
+  raw.forEach(function(n){ if(n && n.id) byId[n.id] = n; });
+  raw.forEach(function(n){
+    if(!n || !n.id || n.id === '__root') return;
+    const pid = byId[n.p] && n.p !== n.id ? n.p : '__root';
+    (kids[pid] = kids[pid] || []).push(n.id);
+  });
+  // 深度用 BFS 定；父指针顺带记住
+  const queue = ['__root'];
+  byId['__root']._seen = true;
+  while(queue.length){
+    const id = queue.shift();
+    (kids[id] || []).forEach(function(kid){
+      if(!byId[kid] || byId[kid]._seen) return;
+      byId[kid]._seen = true;
+      byId[kid]._parent = id;
+      byId[kid].depth = (byId[id].depth || 0) + 1;
+      queue.push(kid);
+    });
+  }
+  // 环或坏引用：挂回根，别丢节点也别重叠
+  raw.forEach(function(n){
+    if(n._seen) return;
+    n._seen = true; n._parent = '__root'; n.depth = 1;
+    (kids['__root'] = kids['__root'] || []).push(n.id);
+  });
+  const ctx = mapCtx();
+  raw.forEach(function(n){
+    const d = n.depth || 0;
+    ctx.font = (d === 0 ? '600 14px ' : '400 13.5px ') + MAP_FONT;
+    const lw = ctx.measureText(n.label || n.id).width;
+    let nw = 0;
+    if(n.note){ ctx.font = '400 11.5px ' + MAP_FONT; nw = ctx.measureText(n.note).width; }
+    n._w = Math.round(Math.min(d === 0 ? 250 : 236, Math.max(d === 0 ? 96 : 106, Math.ceil(Math.max(lw, nw)) + (d === 0 ? 38 : 30))));
+    n._h = n.note ? 50 : (d === 0 ? 36 : 34);
+  });
+  const GX = 54, GY = 16, TOP = 4;
+  (function xwalk(id){
+    const n = byId[id];
+    n._x = n.depth === 0 ? 0 : byId[n._parent]._x + byId[n._parent]._w + GX;
+    (kids[id] || []).forEach(xwalk);
+  })('__root');
+  let cursor = TOP;
+  (function ywalk(id){
+    const n = byId[id], ch = kids[id] || [];
+    if(!ch.length){ n._y = cursor; cursor += n._h + GY; return; }
+    ch.forEach(ywalk);
+    const a = byId[ch[0]], b = byId[ch[ch.length - 1]];
+    n._y = (a._y + b._y + b._h - n._h) / 2;
+  })('__root');
+  let minY = 0, maxX = 0, maxY = 0;
+  raw.forEach(function(n){
+    minY = Math.min(minY, n._y);
+    maxX = Math.max(maxX, n._x + n._w);
+    maxY = Math.max(maxY, n._y + n._h);
+  });
+  raw.forEach(function(n){ n._y += -minY + TOP; });
+  const edges = [];
+  raw.forEach(function(n){
+    if(n.depth === 0) return;
+    edges.push({from: n._parent, to: n.id});
+  });
+  return {nodes: raw, edges: edges, width: Math.ceil(maxX) + 6, height: Math.ceil(maxY - minY) + TOP * 2};
+}
+function mountMaps(root){
+  watchReveal();
+  $$('.map-fig', root).forEach(function(fig){
+    if(fig.getAttribute('data-ready')) return;
+    fig.setAttribute('data-ready', '1');
+    let def;
+    try { def = JSON.parse(fig.getAttribute('data-map') || '{}'); } catch(e){ return; }
+    if(!def.root) return;
+    const L = layoutMap(def);
+    const canvas = $('.map-canvas', fig);
+    if(!canvas) return;
+    canvas.style.width = L.width + 'px';
+    canvas.style.height = L.height + 'px';
+    const byId = {};
+    L.nodes.forEach(function(n){ byId[n.id] = n; });
+    let edges = '';
+    L.edges.forEach(function(e){
+      const a = byId[e.from], b = byId[e.to];
+      if(!a || !b) return;
+      const x1 = a._x + a._w, y1 = a._y + a._h / 2, x2 = b._x, y2 = b._y + b._h / 2;
+      const mx = x1 + (x2 - x1) * .52;
+      edges += '<path class="map-edge" pathLength="1" style="transition-delay:' +
+        (b.depth * 180 + 120) + 'ms" d="M' + r1(x1) + ' ' + r1(y1) + ' C' + r1(mx) + ' ' + r1(y1) +
+        ' ' + r1(mx) + ' ' + r1(y2) + ' ' + r1(x2) + ' ' + r1(y2) + '"/>';
+    });
+    canvas.innerHTML = '<svg class="map-edges" width="' + L.width + '" height="' + L.height + '" aria-hidden="true">' + edges + '</svg>' +
+      L.nodes.map(function(n){
+        const tag = n.sec ? 'button' : 'div';
+        const extra = n.sec ? ' type="button" data-sec="' + esc(n.sec) + '" title="打开对应讲义小节"' : '';
+        return '<' + tag + ' class="map-node d' + (n.depth || 0) + '"' + extra +
+          ' style="left:' + r1(n._x) + 'px;top:' + r1(n._y) + 'px;width:' + n._w + 'px;height:' + n._h +
+          'px;transition-delay:' + ((n.depth || 0) * 180 + 40) + 'ms">' +
+          '<span class="nl">' + esc(n.label || n.id) + '</span>' +
+          (n.note ? '<span class="nn">' + esc(n.note) + '</span>' : '') + '</' + tag + '>';
+      }).join('');
+    if(L.width > fig.clientWidth - 30) fig.classList.add('is-scroll');
+    $$('.map-node[data-sec]', canvas).forEach(function(btn){
+      btn.addEventListener('click', function(){
+        const s = SEC_BY_ID[btn.getAttribute('data-sec')];
+        if(s) navigate('#/doc/' + s.chId + '/' + s.id);
+      });
+    });
+    const replay = $('.map-replay', fig);
+    if(replay) replay.addEventListener('click', function(){ playMap(fig, true); });
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){ fig.classList.add('noanim'); playMap(fig); return; }
+    if(!('IntersectionObserver' in window)){ playMap(fig); return; }
+    if(!mountMaps._io){
+      mountMaps._io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if(!e.isIntersecting) return;
+          mountMaps._io.unobserve(e.target);
+          playMap(e.target);
+        });
+      }, {rootMargin: '0px 0px -8% 0px'});
+    }
+    mountMaps._io.observe(fig);
+    let tries = 0;
+    const tick = setInterval(function(){
+      if(!fig.isConnected || fig.classList.contains('in') || ++tries > 40){ clearInterval(tick); return; }
+      if(onScreen(fig)){ playMap(fig); clearInterval(tick); }
+    }, 250);
+  });
+}
+function playMap(fig, replay){
+  if(replay){
+    fig.classList.add('resetting');
+    fig.classList.remove('in');
+    void fig.offsetWidth;
+    fig.classList.remove('resetting');
+  }
+  requestAnimationFrame(function(){ fig.classList.add('in'); });
+}
+
+/* ---------------- ink marks ----------------
+   marks 只写「锚住哪句话 + 圈/框/下划线 + 便签」，坐标在渲染后量。
+   这样换字体、换屏宽、手机单列都不会错位。 */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const MARK_SHAPES = {circle: 1, box: 1, underline: 1};
+let INK_HOSTS = [];
+function inkLayer(host){
+  if(host.__ink && host.__ink.parentNode === host) return host.__ink;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'ink-layer');
+  svg.setAttribute('aria-hidden', 'true');
+  host.appendChild(svg);
+  host.__ink = svg;
+  return svg;
+}
+function wrapAnchor(host, find){
+  const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {acceptNode: function(n){
+    if(!n.nodeValue || n.nodeValue.indexOf(find) < 0) return NodeFilter.FILTER_REJECT;
+    const p = n.parentElement;
+    if(!p || p.closest('.ink-layer,.ink-note,.mark-target')) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  const node = walker.nextNode();
+  if(!node) return null;
+  const i = node.nodeValue.indexOf(find);
+  const range = document.createRange();
+  range.setStart(node, i);
+  range.setEnd(node, i + find.length);
+  const span = document.createElement('span');
+  span.className = 'mark-target';
+  try { range.surroundContents(span); } catch(e){ return null; }
+  return span;
+}
+function shapePath(shape, r){
+  const x = r.x, y = r.y, w = r.w, h = r.h;
+  if(shape === 'box'){
+    const p = 7, q = 9;
+    return 'M' + r1(x - p + q) + ' ' + r1(y - p) + ' H' + r1(x + w + p - q) +
+      ' Q' + r1(x + w + p) + ' ' + r1(y - p) + ' ' + r1(x + w + p) + ' ' + r1(y - p + q) +
+      ' V' + r1(y + h + p - q) + ' Q' + r1(x + w + p) + ' ' + r1(y + h + p) + ' ' + r1(x + w + p - q) + ' ' + r1(y + h + p) +
+      ' H' + r1(x - p + q) + ' Q' + r1(x - p) + ' ' + r1(y + h + p) + ' ' + r1(x - p) + ' ' + r1(y + h + p - q) +
+      ' V' + r1(y - p + q) + ' Q' + r1(x - p) + ' ' + r1(y - p) + ' ' + r1(x - p + q) + ' ' + r1(y - p) + ' Z';
+  }
+  if(shape === 'underline'){
+    const y0 = y + h + 5;
+    return 'M' + r1(x - 3) + ' ' + r1(y0 - 1) + ' Q' + r1(x + w * .3) + ' ' + r1(y0 + 5) + ' ' + r1(x + w * .62) + ' ' + r1(y0) +
+      ' T' + r1(x + w + 4) + ' ' + r1(y0 - 2);
+  }
+  const cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 9, ry = h / 2 + 6;
+  return 'M' + r1(cx - rx) + ' ' + r1(cy) + ' a' + r1(rx) + ' ' + r1(ry) + ' 0 1 0 ' + r1(2 * rx) + ' 0' +
+    ' a' + r1(rx) + ' ' + r1(ry) + ' 0 1 0 ' + r1(-2 * rx) + ' 0';
+}
+function noteSize(host, text){
+  const d = document.createElement('div');
+  d.className = 'ink-note';
+  d.textContent = text;
+  d.style.visibility = 'hidden';
+  d.style.left = '-9999px';
+  d.style.top = '0';
+  host.appendChild(d);
+  const out = {w: d.offsetWidth, h: d.offsetHeight};
+  d.remove();
+  return out;
+}
+function sameLineRects(range, top, test){
+  let rects;
+  try { rects = range.getClientRects(); } catch(e){ return false; }
+  for(let i = 0; i < rects.length; i++){
+    const r = rects[i];
+    if(Math.abs(r.top - top) < 5 && test(r)) return true;
+  }
+  return false;
+}
+function markBlock(span){
+  let el = span.parentElement;
+  while(el && el !== document.body){
+    if(/^(P|LI|DD|DT|BLOCKQUOTE|FIGCAPTION)$/.test(el.tagName)) return el;
+    if(el.classList && (el.classList.contains('def') || el.classList.contains('trap') || el.classList.contains('exam'))) return el;
+    el = el.parentElement;
+  }
+  return span.parentElement;
+}
+/* 便签放哪：只有同一行后面确实没字，才敢放右侧；否则退到块下方，并加 padding 让位 */
+function chooseMarkMode(host, span, size){
+  const box = host.getBoundingClientRect();
+  const r = span.getBoundingClientRect();
+  const block = markBlock(span);
+  let hasAfter = false, hasBefore = false;
+  const after = document.createRange();
+  try {
+    after.setStartAfter(span);
+    after.setEnd(block, block.childNodes.length);
+    hasAfter = sameLineRects(after, r.top, function(x){ return x.left >= r.right - 1; });
+  } catch(e){}
+  if(!hasAfter && box.right - r.right >= size.w + 34) return {mode: 'right', block: block};
+  const before = document.createRange();
+  try {
+    before.setStart(block, 0);
+    before.setEndBefore(span);
+    hasBefore = sameLineRects(before, r.top, function(x){ return x.right <= r.left + 1; });
+  } catch(e){}
+  if(!hasBefore && r.left - box.left >= size.w + 34) return {mode: 'left', block: block};
+  return {mode: 'below', block: block};
+}
+function prepareInk(host){
+  const items = host.__inkItems || [];
+  if(!items.length || !host.isConnected) return;
+  (host.__inkPads || []).forEach(function(p){
+    if(p.el.isConnected) p.el.style.paddingBottom = p.base;
+  });
+  host.__inkPads = [];
+  const used = [];
+  items.forEach(function(it){
+    if(!it.m.note){ it.mode = 'none'; return; }
+    const size = noteSize(host, it.m.note);
+    it.noteW = size.w;
+    it.noteH = size.h;
+    const picked = chooseMarkMode(host, it.span, size);
+    it.mode = picked.mode;
+    it.block = picked.block;
+    if(it.mode !== 'below') return;
+    let rec = null;
+    for(let i = 0; i < used.length; i++){ if(used[i].el === picked.block) rec = used[i]; }
+    if(!rec){
+      const base = parseFloat(getComputedStyle(picked.block).paddingBottom) || 0;
+      rec = {el: picked.block, base: base, add: 0};
+      used.push(rec);
+      host.__inkPads.push({el: picked.block, base: base + 'px'});
+    }
+    it.offsetY = rec.add;
+    rec.add += size.h + 8;
+  });
+  used.forEach(function(rec){
+    rec.el.__inkPad = rec.add + 6;
+    rec.el.style.paddingBottom = (rec.base + rec.add + 6) + 'px';
+  });
+  items.forEach(function(it){
+    if(it.mode === 'below') it.pad = it.block.__inkPad || 0;
+  });
+}
+function placeInkNote(host, svg, it, rect, i, box, drawn){
+  const note = document.createElement('div');
+  note.className = 'ink-note';
+  note.textContent = it.m.note;
+  note.dataset.i = i;
+  host.appendChild(note);
+  const nw = note.offsetWidth, nh = note.offsetHeight;
+  const GAP = 30;
+  let left, top, ax, ay, bx, by;
+  if(it.mode === 'right'){
+    left = rect.x + rect.w + GAP;
+    top = rect.y + rect.h / 2 - nh / 2;
+    ax = left; ay = top + nh / 2; bx = rect.x + rect.w + 3; by = rect.y + rect.h / 2;
+  } else if(it.mode === 'left'){
+    left = rect.x - nw - GAP;
+    top = rect.y + rect.h / 2 - nh / 2;
+    ax = left + nw; ay = top + nh / 2; bx = rect.x - 3; by = rect.y + rect.h / 2;
+  } else {
+    const br = it.block.getBoundingClientRect();
+    const bx0 = br.left - box.left, bw = Math.max(nw, br.width);
+    const cx0 = rect.x + rect.w / 2;
+    top = br.bottom - box.top - (it.pad || 0) + 8 + (it.offsetY || 0);
+    left = Math.max(bx0, Math.min(bx0 + bw - nw, cx0 - nw / 2));
+    ax = left + Math.min(18, nw / 2); ay = top;
+    bx = rect.x + rect.w / 2; by = rect.y + rect.h + 3;
+  }
+  top = Math.max(0, top);
+  note.style.left = Math.round(left) + 'px';
+  note.style.top = Math.round(top) + 'px';
+  const mx = (ax + bx) / 2, my = (ay + by) / 2;
+  const dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy) || 1;
+  const cx = mx - dy / len * 9, cy = my + dx / len * 9;
+  const lead = document.createElementNS(SVG_NS, 'path');
+  lead.setAttribute('d', 'M' + r1(ax) + ' ' + r1(ay) + ' Q' + r1(cx) + ' ' + r1(cy) + ' ' + r1(bx) + ' ' + r1(by));
+  lead.setAttribute('class', 'ink-lead');
+  lead.style.transitionDelay = (i * 260 + 420) + 'ms';
+  svg.appendChild(lead);
+  const dot = document.createElementNS(SVG_NS, 'circle');
+  dot.setAttribute('cx', bx); dot.setAttribute('cy', by); dot.setAttribute('r', 2.2);
+  dot.setAttribute('class', 'ink-dot');
+  dot.style.transitionDelay = (i * 260 + 420) + 'ms';
+  svg.appendChild(dot);
+  if(drawn){
+    note.style.transitionDelay = '0ms';
+    note.classList.add('on');
+    lead.style.transitionDelay = '0ms'; lead.classList.add('on');
+    dot.style.transitionDelay = '0ms'; dot.classList.add('on');
+  }
+}
+function drawInk(host){
+  const items = host.__inkItems || [];
+  if(!items.length || !host.isConnected) return;
+  const box = host.getBoundingClientRect();
+  if(!box.width) return;
+  const svg = inkLayer(host);
+  svg.setAttribute('width', Math.max(1, Math.round(box.width)));
+  svg.setAttribute('height', Math.max(1, Math.round(box.height)));
+  svg.style.width = Math.round(box.width) + 'px';
+  svg.style.height = Math.round(box.height) + 'px';
+  svg.innerHTML = '';
+  $$('.ink-note', host).forEach(function(n){ n.remove(); });
+  const drawn = !!host.__inked;
+  items.forEach(function(it, i){
+    const r = it.span.getBoundingClientRect();
+    if(!r.width && !r.height) return;
+    const rect = {x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height};
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', shapePath(MARK_SHAPES[it.m.shape] ? it.m.shape : 'circle', rect));
+    p.setAttribute('class', 'ink-mark');
+    p.setAttribute('pathLength', '1');
+    p.style.transitionDelay = (i * 260) + 'ms';
+    svg.appendChild(p);
+    if(it.m.note && it.mode !== 'none') placeInkNote(host, svg, it, rect, i, box, drawn);
+    if(drawn){ p.style.transitionDelay = '0ms'; p.style.strokeDashoffset = '0'; p.classList.add('on'); }
+  });
+}
+function refreshInk(host){
+  if(!host || !host.isConnected || !host.getBoundingClientRect().width) return;
+  prepareInk(host);
+  drawInk(host);
+}
+function playInk(host){
+  host.__inked = true;
+  $$('.ink-mark', host).forEach(function(p){ p.style.strokeDashoffset = '0'; p.classList.add('on'); });
+  $$('.ink-lead', host).forEach(function(p){ p.classList.add('on'); });
+  $$('.ink-dot', host).forEach(function(p){ p.classList.add('on'); });
+  $$('.ink-note', host).forEach(function(n){
+    n.style.transitionDelay = (parseInt(n.dataset.i, 10) * 260 + 420) + 'ms';
+    n.classList.add('on');
+  });
+}
+function mountInk(host, marks){
+  if(!host || !marks || !marks.length) return;
+  watchReveal();
+  host.classList.add('ink-host');
+  const items = [];
+  marks.forEach(function(m){
+    if(!m || !m.find) return;
+    const span = wrapAnchor(host, m.find);
+    if(span) items.push({m: m, span: span});
+    else if(window.console) console.warn('[ink] 锚点没找到：', m.find);
+  });
+  if(!items.length) return;
+  host.__inkItems = items;
+  host.__inked = false;
+  requestAnimationFrame(function(){ refreshInk(host); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ refreshInk(host); }).catch(function(){});
+  if(INK_HOSTS.indexOf(host) < 0) INK_HOSTS.push(host);
+  if(!INK_HOSTS._bound){
+    INK_HOSTS._bound = true;
+    let t;
+    window.addEventListener('resize', function(){
+      clearTimeout(t);
+      t = setTimeout(function(){
+        INK_HOSTS = INK_HOSTS.filter(function(h){ return h.isConnected; });
+        INK_HOSTS.forEach(refreshInk);
+      }, 160);
+    });
+  }
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce || !('IntersectionObserver' in window)){ playInk(host); return; }
+  if(!mountInk._io){
+    mountInk._io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        mountInk._io.unobserve(e.target);
+        playInk(e.target);
+      });
+    }, {rootMargin: '0px 0px -6% 0px'});
+  }
+  mountInk._io.observe(host);
+  let tries = 0;
+  const tick = setInterval(function(){
+    if(!host.isConnected || host.__inked || ++tries > 40){ clearInterval(tick); return; }
+    if(onScreen(host)){ playInk(host); clearInterval(tick); }
+  }, 250);
+}
+
+function mountSectionInk(root){
+  $$('.sec', root).forEach(function(el){
+    const s = SEC_BY_ID[el.id];
+    if(!s || !s.marks || !s.marks.length) return;
+    const blocks = $('.blocks', el);
+    if(blocks) mountInk(blocks, s.marks);
+  });
+}
+
 function sectionHTML(ch, s, i){
   const cards = sectionCards(s);
   const micros = sectionMicros(s);
@@ -1489,7 +2002,11 @@ function renderDoc(chId, secId){
   if(nav) nav.innerHTML = docNavHTML(ch.id, secId);
   const mob = $('#docMobile');
   if(mob) mob.innerHTML = docMobileHTML(ch);
-  if(body) body.innerHTML = chapterHTML(ch);
+  if(body){
+    body.innerHTML = chapterHTML(ch);
+    mountMaps(body);
+    mountSectionInk(body);
+  }
   bindDoc(ch);
   setupSpy();
   if(secId){
@@ -2038,6 +2555,7 @@ function renderMicro(lessonId, screenParam){
     '<span class="kicker ' + esc(s.type || 'concept') + '">' + esc(KICKER[s.type] || '讲解') + '</span>' +
     '<h2>' + md(s.title) + '</h2>' +
     screenBodyHTML(s.body) +
+    (s.map ? mapFigureHTML(s.map) : '') +
     (s.question ? '<div class="think"><b>想一想</b>' + md(s.question) + '</div>' : '') +
     quizHTML(s.quiz) +
     '<div class="micro-nav"><button class="btn" type="button" data-act="prev"' + (idx === 0 ? ' disabled' : '') + '>' + iconHTML('arrow-left') + '上一屏</button>' +
@@ -2049,6 +2567,8 @@ function renderMicro(lessonId, screenParam){
       (l.secId && SEC_BY_ID[l.secId] ? '<a href="#/doc/' + l.chId + '/' + l.secId + '">' + iconHTML('book-marked') + '对应讲义 · ' + esc(SEC_BY_ID[l.secId].title) + '</a>' : '') +
       '<a href="#/card?ch=' + encodeURIComponent(l.chId) + '&mode=flash">' + iconHTML('pencil') + '去自测</a>' +
     '</div></article></div>';
+  mountMaps(body);
+  if(s.marks && s.marks.length) mountInk($('.screen', body), s.marks);
   bindMicro(l, idx, s);
 }
 function bindMicro(l, idx, s){
@@ -2271,6 +2791,9 @@ function buildPrint(){
     html += CH.map(chapterHTML).join('');
   }
   area.innerHTML = html;
+  mountMaps(area);
+  // 打印不做动画：直接定格，免得纸上是半张图
+  $$('.map-fig', area).forEach(function(fig){ fig.classList.add('noanim', 'in'); });
 }
 function onBeforePrint(){
   const area = $('#printArea');
