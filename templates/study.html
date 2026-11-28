@@ -173,6 +173,7 @@ th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;verti
 th{background:var(--canvas);color:var(--ink);font-weight:500;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 td{color:var(--body)}
+.table-wrap td.row-head{color:var(--ink);font-weight:500}
 .def{border:1px solid var(--line);border-left:2px solid var(--brand);border-radius:0 4px 4px 0;padding:12px 16px;margin:16px 0;background:#fff}
 .def-term{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px}
 .def p{margin:0;font-size:15.5px;line-height:1.75}
@@ -681,6 +682,8 @@ td{color:var(--body)}
   .table-wrap tr{border:1px solid var(--line);border-radius:6px;margin:8px 0;padding:6px 10px;background:#fff}
   .table-wrap td{border:0;padding:4px 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;font-size:14px}
   .table-wrap td::before{content:attr(data-label);color:var(--muted);font-size:12px;font-weight:500}
+  .table-wrap td.row-head{display:block;font-weight:600;color:var(--ink);padding:6px 0 2px}
+  .table-wrap td.row-head::before{content:none}
   .kv{grid-template-columns:1fr;gap:2px 0}
   .kv dt{margin-top:8px}
   .svg-fig svg{min-width:560px}
@@ -1531,7 +1534,7 @@ function tableHTML(tb){
   const head = tb.head.map(function(h){ return '<th>' + md(h) + '</th>'; }).join('');
   const rows = tb.rows.map(function(r){
     return '<tr>' + r.map(function(c, i){
-      return '<td data-label="' + esc(plain(tb.head[i] || '')) + '">' + md(c) + '</td>';
+      return '<td' + (i === 0 ? ' class="row-head"' : '') + ' data-label="' + esc(plain(tb.head[i] || '')) + '">' + md(c) + '</td>';
     }).join('') + '</tr>';
   }).join('');
   return '<div class="table-wrap"><table><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
@@ -2238,10 +2241,34 @@ function markBlock(span){
   }
   return span.parentElement;
 }
+/* 折叠区里的字仍有布局盒（Chrome 会给关闭的 details 保留排版），却画在容器外面。
+   所以只认「此刻落在宿主可见范围内」的锚点，越界一律不画。
+   返回逐行片段：锚句跨行时，包围盒会把整行都圈进去。 */
+function inkRects(host, span, box){
+  if(!span || !span.isConnected) return null;
+  const det = span.closest ? span.closest('details') : null;
+  if(det && !det.open) return null;
+  const b = box || host.getBoundingClientRect();
+  let list = [];
+  try { list = span.getClientRects(); } catch(e){}
+  const out = [];
+  for(let i = 0; i < list.length; i++){
+    const r = list[i];
+    if(!r.width || !r.height) continue;
+    if(r.bottom <= b.top + 1 || r.top >= b.bottom - 1) continue;
+    if(r.right <= b.left + 1 || r.left >= b.right - 1) continue;
+    out.push(r);
+  }
+  if(!out.length){
+    const r = span.getBoundingClientRect();
+    if((r.width || r.height) && r.bottom > b.top + 1 && r.top < b.bottom - 1 && r.right > b.left + 1 && r.left < b.right - 1) out.push(r);
+  }
+  return out.length ? out : null;
+}
 /* 便签放哪：只有同一行后面确实没字，才敢放右侧；否则退到块下方，并加 padding 让位 */
-function chooseMarkMode(host, span, size){
+function chooseMarkMode(host, span, size, r0){
   const box = host.getBoundingClientRect();
-  const r = span.getBoundingClientRect();
+  const r = r0 || span.getBoundingClientRect();
   const block = markBlock(span);
   let hasAfter = false, hasBefore = false;
   const after = document.createRange();
@@ -2263,17 +2290,21 @@ function chooseMarkMode(host, span, size){
 function prepareInk(host){
   const items = host.__inkItems || [];
   if(!items.length || !host.isConnected) return;
+  const box = host.getBoundingClientRect();
+  if(!box.width) return;
   (host.__inkPads || []).forEach(function(p){
     if(p.el.isConnected) p.el.style.paddingBottom = p.base;
   });
   host.__inkPads = [];
   const used = [];
   items.forEach(function(it){
+    const rs = inkRects(host, it.span, box);
+    if(!rs){ it.mode = 'none'; return; }
     if(!it.m.note){ it.mode = 'none'; return; }
     const size = noteSize(host, it.m.note);
     it.noteW = size.w;
     it.noteH = size.h;
-    const picked = chooseMarkMode(host, it.span, size);
+    const picked = chooseMarkMode(host, it.span, size, rs[0]);
     it.mode = picked.mode;
     it.block = picked.block;
     if(it.mode !== 'below') return;
@@ -2296,7 +2327,7 @@ function prepareInk(host){
     if(it.mode === 'below') it.pad = it.block.__inkPad || 0;
   });
 }
-function placeInkNote(host, svg, it, rect, i, box, drawn){
+function placeInkNote(host, svg, it, rect, i, box, drawn, spanCx){
   const note = document.createElement('div');
   note.className = 'ink-note';
   note.textContent = it.m.note;
@@ -2316,7 +2347,7 @@ function placeInkNote(host, svg, it, rect, i, box, drawn){
   } else {
     const br = it.block.getBoundingClientRect();
     const bx0 = br.left - box.left, bw = Math.max(nw, br.width);
-    const cx0 = rect.x + rect.w / 2;
+    const cx0 = (typeof spanCx === 'number') ? spanCx : rect.x + rect.w / 2;
     top = br.bottom - box.top - (it.pad || 0) + 8 + (it.offsetY || 0);
     left = Math.max(bx0, Math.min(bx0 + bw - nw, cx0 - nw / 2));
     ax = left + Math.min(18, nw / 2); ay = top;
@@ -2359,17 +2390,25 @@ function drawInk(host){
   $$('.ink-note', host).forEach(function(n){ n.remove(); });
   const drawn = !!host.__inked;
   items.forEach(function(it, i){
-    const r = it.span.getBoundingClientRect();
-    if(!r.width && !r.height) return;
-    const rect = {x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height};
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', shapePath(MARK_SHAPES[it.m.shape] ? it.m.shape : 'circle', rect));
-    p.setAttribute('class', 'ink-mark');
-    p.setAttribute('pathLength', '1');
-    p.style.transitionDelay = (i * 260) + 'ms';
-    svg.appendChild(p);
-    if(it.m.note && it.mode !== 'none') placeInkNote(host, svg, it, rect, i, box, drawn);
-    if(drawn){ p.style.transitionDelay = '0ms'; p.style.strokeDashoffset = '0'; p.classList.add('on'); }
+    const rs = inkRects(host, it.span, box);
+    if(!rs) return;
+    const frags = rs.map(function(r){
+      return {x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height};
+    });
+    frags.forEach(function(rect){
+      const p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', shapePath(MARK_SHAPES[it.m.shape] ? it.m.shape : 'circle', rect));
+      p.setAttribute('class', 'ink-mark');
+      p.setAttribute('pathLength', '1');
+      p.style.transitionDelay = (i * 260) + 'ms';
+      svg.appendChild(p);
+      if(drawn){ p.style.transitionDelay = '0ms'; p.style.strokeDashoffset = '0'; p.classList.add('on'); }
+    });
+    if(it.m.note && it.mode !== 'none'){
+      let minX = Infinity, maxX = -Infinity;
+      frags.forEach(function(r){ minX = Math.min(minX, r.x); maxX = Math.max(maxX, r.x + r.w); });
+      placeInkNote(host, svg, it, frags[frags.length - 1], i, box, drawn, (minX + maxX) / 2);
+    }
   });
 }
 function refreshInk(host){
@@ -2415,6 +2454,21 @@ function mountInk(host, marks){
       }, 160);
     });
   }
+  if('ResizeObserver' in window){
+    if(!mountInk._ro){
+      mountInk._ro = new ResizeObserver(function(entries){
+        entries.forEach(function(e){
+          const h = e.target;
+          if(h.__inkRaf) return;
+          h.__inkRaf = requestAnimationFrame(function(){
+            h.__inkRaf = 0;
+            refreshInk(h);
+          });
+        });
+      });
+    }
+    mountInk._ro.observe(host);
+  }
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce || !('IntersectionObserver' in window)){ playInk(host); return; }
   if(!mountInk._io){
@@ -2443,13 +2497,16 @@ function mountSectionInk(root){
   });
 }
 
+/* 首屏焦点：交互舞台，或标了 lead 的对比表。两者都触发两层渐进披露。 */
+function blockFocus(b){ return !!b && (b.t === 'flow' || b.t === 'state' || (b.t === 'table' && b.lead === true)); }
+function sectionFolds(s){ return (s.blocks || []).some(blockFocus); }
 function sectionHTML(ch, s, i){
   const cards = sectionCards(s);
   const micros = sectionMicros(s);
   const allBlocks = s.blocks || [];
-  const hasStage = allBlocks.some(function(b){ return b && (b.t === 'flow' || b.t === 'state'); });
+  const hasFocus = sectionFolds(s);
   let primaryBlocks = allBlocks, detailBlocks = [];
-  if(hasStage){
+  if(hasFocus){
     primaryBlocks = [];
     allBlocks.forEach(function(b){
       if(!b) return;
@@ -2482,15 +2539,13 @@ function sectionHTML(ch, s, i){
   return html;
 }
 function chapterHTML(ch){
-  const hasStages = (ch.sections || []).some(function(s){
-    return (s.blocks || []).some(function(b){ return b && (b.t === 'flow' || b.t === 'state'); });
-  });
+  const hasFolds = (ch.sections || []).some(sectionFolds);
   let html = '<header class="ch-head"><div class="eyebrow">第 ' + ch.num + ' 章' + (ch.range ? ' · ' + esc(ch.range) : '') + '</div>' +
     '<h1>' + esc(ch.title) + '</h1>' +
     (ch.lead ? '<div class="ch-lead">' + md(ch.lead) + '</div>' : '') +
     '<div class="ch-stats">' + chapterStats(ch) + '</div>' +
     '<div class="ch-tools"><button class="btn" type="button" data-print-doc="one">' + iconHTML('printer') + '打印本章</button><button class="btn" type="button" data-print-doc="all">' + iconHTML('printer') + '打印全书</button>' +
-    (hasStages ? '<button class="btn" type="button" data-toggle-details="0">' + iconHTML('eye') + '<span>展开全部口径</span></button>' : '') +
+    (hasFolds ? '<button class="btn" type="button" data-toggle-details="0">' + iconHTML('eye') + '<span>展开全部口径</span></button>' : '') +
     '</div></header>';
   html += ch.sections.map(function(s, i){ return sectionHTML(ch, s, i); }).join('');
   html += pagerHTML(ch);

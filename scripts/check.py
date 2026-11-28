@@ -365,6 +365,42 @@ def _check_marks(marks, where: str, text: str, errors: list, warnings: list) -> 
                 warnings.append(f"{mp}.note 有 {len(m['note'])} 字，便签建议不超过 20 字")
 
 
+def _ink_visible_text(blocks) -> str:
+    """圈画只能锚在首屏一直可见的正文上。
+
+    有交互舞台或 lead 表的小节，其余块会被折叠进「考场完整口径与细节」；
+    flow/state 内部的步骤与模式是切换显示的，也不能当锚点。
+    """
+    folds = any(
+        _obj(b) and (b.get("t") in ("flow", "state") or (b.get("t") == "table" and b.get("lead") is True))
+        for b in blocks
+    )
+    safe = []
+    for b in blocks:
+        if not _obj(b) or b.get("t") in ("flow", "state", "map"):
+            continue
+        if folds and b.get("lead") is not True and b.get("t") != "intuition":
+            continue
+        safe.append(b)
+    return "".join(_block_text(b) for b in safe)
+
+
+def _check_marks_visible(marks, where: str, all_text: str, visible_text: str, errors: list) -> None:
+    if not isinstance(marks, list):
+        return
+    whole = _plain_markup(all_text)
+    shown = _plain_markup(visible_text)
+    for mi, m in enumerate(marks):
+        if not _obj(m) or not _text(m.get("find")):
+            continue
+        find = m["find"]
+        if find in whole and find not in shown:
+            errors.append(
+                f"{where}.marks[{mi}].find 锚在会折叠或会切换的内容里，圈画会画到看不见的地方：{find}"
+                "（改锚到首屏正文，或删掉这处）"
+            )
+
+
 def validate(data: dict) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
     if not isinstance(data, dict):
@@ -521,11 +557,20 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                 if t == "state":
                     stage_cnt += 1
                     _check_state(b, bp, errors, warnings)
+                    modes = b.get("modes")
+                    n_modes = len(modes) if isinstance(modes, list) else 0
+                    title = b.get("title") or ""
+                    if n_modes >= 4 or (n_modes >= 3 and re.search(r"(?<![A-Za-z])vs(?![A-Za-z])", title, re.I)):
+                        warnings.append(
+                            f"{bp} 是 {n_modes} 个并列对象的横向对比，改用 table 一屏看全"
+                            "（state 只留给同一对象的状态/条件切换）"
+                        )
             if stage_cnt > 1:
                 warnings.append(f"{sp} 有 {stage_cnt} 个交互舞台（flow/state），建议一节最多 1 个以免应接不暇")
             if "marks" in s:
                 sec_text = "".join(_block_text(b) for b in blocks if _obj(b))
                 _check_marks(s["marks"], sp, sec_text, errors, warnings)
+                _check_marks_visible(s["marks"], sp, sec_text, _ink_visible_text(blocks), errors)
 
         cards = ch.get("cards", [])
         if not isinstance(cards, list):

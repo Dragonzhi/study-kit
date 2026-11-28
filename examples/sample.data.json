@@ -178,14 +178,14 @@
           "title": "HBase 数据模型",
           "marks": [
             {
-              "find": "HBase 逻辑上像一张表，物理上是一个多维映射。",
+              "find": "行键是收件人",
               "shape": "box",
-              "note": "这一句就是总纲"
+              "note": "行键决定 Region 归属"
             },
             {
-              "find": "无数据类型，视为 byte[]",
+              "find": "时间戳是第几次修改",
               "shape": "underline",
-              "note": "只存字节，类型靠上层"
+              "note": "多版本靠它排序"
             }
           ],
           "blocks": [
