@@ -130,9 +130,74 @@
 | `svg` | `x` | 手写内联 SVG；唯一允许原始 HTML 的块；可带 `caption` |
 | `img` | `src`, `caption` | 位图；`src` 为相对路径，禁止外链 |
 | `map` | `root`, `nodes[]` | **思维导图**：自动布局 + 逐层生长动画；节点可跳讲义。见下 |
+| `flow` | `nodes[]`, `modes[]`/`steps[]` | **分步流转动画**：声明节点网格与步进连线，自动排版并沿线飞粒子。见下 |
+| `state` | `modes[]` | **状态切换/谱系**：2–5 档模式切换，渲染因果链路或状态泡泡。见下 |
 | `marks` | `find`, `shape`, `note` | **圈画注记**（小节级字段，不是块）：圈/框/下划线 + 引线便签。见下 |
 
-文本只支持 `**粗体**`、`[[术语]]`、```code``` 三个行内标记；其余转义。表格在手机端自动转成「label—value」卡片。
+文本只支持 `**粗体**`、`[[术语]]`、```code``` 三个行内标记；其余转义。表格在手机端自动转成「label—value」卡片。任何块加 `"lead": true` 可强制留在首屏理解层（当小节含 `flow`/`state` 时，其余长文本/表格/定义自动收进底部「考场完整口径与细节」折叠区）。
+
+### 分步流转动画 flow
+
+专治机制、协议、读写路径类知识：只写节点网格坐标与每一步的连线/状态，不手写 SVG 坐标。
+
+```json
+{
+  "t": "flow",
+  "title": "HBase 三层寻址路径",
+  "nodes": [
+    { "id": "cli", "label": "Client", "sub": "客户端", "col": 0, "row": 0 },
+    { "id": "zk", "label": "ZooKeeper", "col": 1, "row": 0 }
+  ],
+  "modes": [
+    {
+      "id": "read",
+      "label": "读路径",
+      "steps": [
+        {
+          "caption": "第 1 步：先问 ZooKeeper 拿入口位置。",
+          "active": ["cli", "zk"],
+          "states": { "zk": { "text": "返回入口", "tone": "ok" } },
+          "edges": [{ "from": "cli", "to": "zk", "label": "RPC", "tone": "brand" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `nodes[]`：`id`（英文/数字）、`label`（建议 ≤ 8 字）、`sub`（可选副标题）、`col` / `row`（非负整数网格位置，缺省按索引排单行）。
+- `modes[]` 或简写 `steps[]`：支持多模式切换（如「写文件 / 读文件」）；单模式可直接写顶层 `steps[]`。
+- `steps[]`：`caption`（必填，建议 ≤ 28 字）、`active[]`（高亮节点 id）、`states`（节点状态牌，值为字符串或 `{text, tone}`）、`edges[]`（`from`、`to`、可选 `label` 与 `tone ∈ brand|ok|hot|danger`）。
+
+### 状态切换/谱系 state
+
+专治权衡取舍、多档对比与因果实验（如 CAP 断网、一致性 5 档、IaaS/PaaS/SaaS）。
+
+```json
+{
+  "t": "state",
+  "title": "CAP 拉闸实验",
+  "defaultMode": "cp",
+  "modes": [
+    {
+      "id": "cp",
+      "label": "断网 · CP",
+      "badge": "停服保一致",
+      "tone": "danger",
+      "caption": "CP：宁可拒绝服务，绝不返回旧余额。",
+      "items": [
+        { "id": "n1", "title": "节点 1", "value": "¥200", "tone": "brand" },
+        { "id": "n2", "title": "节点 2", "value": "拒绝服务", "tone": "danger" }
+      ],
+      "links": [{ "from": "n1", "to": "n2", "broken": true, "label": "分区 P" }]
+    }
+  ]
+}
+```
+
+- `modes[]`：至少 2 档；`label`、`caption`（建议 ≤ 28 字）、可选 `badge` 与 `tone`（`brand/ok/hot/danger`）。
+- `items[]`：`title`、`value`、可选 `sub` 与 `tone`；存在 `links` 时每项需带唯一 `id`。
+- `links[]`（可选）：带 `links` 时渲染横向因果链路图（`broken: true` 自动画红色断线与拦截粒子）；省略 `links` 时渲染大字状态泡泡网格。
 
 ### 思维导图 map
 
@@ -228,9 +293,12 @@
 - `secId`：可选；微课底部出现「对应讲义 · 小节」链接
 - `body`：按数组顺序渲染；连续 `- ` 行自动合并为 `<ul>`，**不再把列表移到末尾**
 - `type`：hook / concept / example / check / summary
+- `flow`：可选，一屏一个分步流转动画舞台，结构同 `flow` 块
+- `state`：可选，一屏一个状态切换舞台，结构同 `state` 块
 - `map`：可选，一屏一张导图，结构同 `map` 块；用「导图屏」搭骨架，再用文字屏讲一层
 - `marks`：可选，圈画该屏正文，结构同小节 `marks`；锚点必须在 `title` 或 `body` 文本里
-- 只给 1–3 个难点章写，一节课 8–15 屏；**一节好微课的骨架通常是：场景 → 导图 → 圈画 → 小结/自测**
+- 当屏带有 `flow` / `state` / `map` / `quiz` 时，`body` 可省略或写 1–2 句短引导；禁止连续 ≥ 3 屏纯文字
+- 只给 1–3 个难点章写，一节课 8–15 屏；**一节好微课的骨架通常是：场景 → 导图 → 交互动画 → 小结/自测**
 
 ## 真题演练 papers
 

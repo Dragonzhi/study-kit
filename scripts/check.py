@@ -10,11 +10,12 @@ import re
 import sys
 from pathlib import Path
 
-BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img", "intuition", "map"}
+BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img", "intuition", "map", "flow", "state"}
 SCREEN_TYPES = {"hook", "concept", "example", "check", "summary"}
 TAGS = {"必背", "对比", "机制", "应用", "易错", "计算"}
 WEIGHTS = {"高", "中", "低"}
 MARK_SHAPES = {"circle", "box", "underline"}
+TONES = {"brand", "ok", "hot", "danger"}
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]*$")
 ICON_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _ICON_CACHE = None
@@ -52,7 +53,7 @@ def _block_text(b) -> str:
     if not _obj(b):
         return ""
     parts = []
-    for key in ("x", "term", "caption"):
+    for key in ("x", "term", "caption", "title"):
         if _text(b.get(key)):
             parts.append(b[key])
     for it in b.get("items") or []:
@@ -60,12 +61,229 @@ def _block_text(b) -> str:
             parts.append(it)
         elif _obj(it):
             parts.extend(str(x) for x in (it.get("k"), it.get("v")) if _text(x))
+    for n in b.get("nodes") or []:
+        if _obj(n):
+            parts.extend(str(x) for x in (n.get("label"), n.get("sub"), n.get("note")) if _text(x))
+    for st in b.get("steps") or []:
+        if _obj(st) and _text(st.get("caption")):
+            parts.append(st["caption"])
+    for md_item in b.get("modes") or []:
+        if not _obj(md_item):
+            continue
+        for key in ("label", "badge", "caption"):
+            if _text(md_item.get(key)):
+                parts.append(md_item[key])
+        for st in md_item.get("steps") or []:
+            if _obj(st) and _text(st.get("caption")):
+                parts.append(st["caption"])
+        for it in md_item.get("items") or []:
+            if _obj(it):
+                parts.extend(str(x) for x in (it.get("title"), it.get("value"), it.get("sub")) if _text(x))
     if isinstance(b.get("head"), list):
         parts.extend(str(x) for x in b["head"] if _text(x))
     for row in b.get("rows") or []:
         if isinstance(row, list):
             parts.extend(str(x) for x in row if _text(x))
     return "".join(parts)
+
+
+def _check_flow_steps(steps, where: str, node_ids: set, errors: list, warnings: list) -> None:
+    if not isinstance(steps, list) or not steps:
+        errors.append(f"{where}.steps 必须是非空数组")
+        return
+    for si, st in enumerate(steps):
+        sp = f"{where}.steps[{si}]"
+        if not _obj(st):
+            errors.append(f"{sp} 必须是对象")
+            continue
+        cap = st.get("caption")
+        if not _text(cap):
+            errors.append(f"{sp}.caption 不能为空")
+        elif len(str(cap).strip()) > 32:
+            warnings.append(f"{sp}.caption 有 {len(str(cap).strip())} 字，单步字幕建议不超过 28 字")
+        if "active" in st:
+            act = st.get("active")
+            if not isinstance(act, list):
+                errors.append(f"{sp}.active 必须是数组")
+            else:
+                for nid in act:
+                    if nid not in node_ids:
+                        errors.append(f"{sp}.active 指向不存在的节点：{nid}")
+        if "states" in st:
+            sts = st.get("states")
+            if not _obj(sts):
+                errors.append(f"{sp}.states 必须是对象")
+            else:
+                for k, v in sts.items():
+                    if k not in node_ids:
+                        errors.append(f"{sp}.states 指向不存在的节点：{k}")
+                    elif isinstance(v, str):
+                        if not _text(v):
+                            errors.append(f"{sp}.states[{k}] 不能为空")
+                    elif _obj(v):
+                        if not _text(v.get("text")):
+                            errors.append(f"{sp}.states[{k}].text 不能为空")
+                        if v.get("tone") is not None and v.get("tone") not in TONES:
+                            errors.append(f"{sp}.states[{k}].tone 不支持：{v.get('tone')}（可选 {sorted(TONES)}）")
+                    else:
+                        errors.append(f"{sp}.states[{k}] 必须是字符串或 {{text, tone}} 对象")
+        if "edges" in st:
+            edges = st.get("edges")
+            if not isinstance(edges, list):
+                errors.append(f"{sp}.edges 必须是数组")
+            else:
+                for ei, e in enumerate(edges):
+                    ep = f"{sp}.edges[{ei}]"
+                    if not _obj(e):
+                        errors.append(f"{ep} 必须是对象")
+                        continue
+                    if e.get("from") not in node_ids:
+                        errors.append(f"{ep}.from 指向不存在的节点：{e.get('from')}")
+                    if e.get("to") not in node_ids:
+                        errors.append(f"{ep}.to 指向不存在的节点：{e.get('to')}")
+                    if e.get("tone") is not None and e.get("tone") not in TONES:
+                        errors.append(f"{ep}.tone 不支持：{e.get('tone')}（可选 {sorted(TONES)}）")
+                    if "label" in e and not isinstance(e.get("label"), str):
+                        errors.append(f"{ep}.label 必须是字符串")
+
+
+def _check_flow(defn, where: str, errors: list, warnings: list) -> None:
+    if not _obj(defn):
+        errors.append(f"{where} 必须是对象")
+        return
+    nodes = defn.get("nodes")
+    if not isinstance(nodes, list) or len(nodes) < 2:
+        errors.append(f"{where}.nodes 至少要有两个节点")
+        return
+    node_ids = set()
+    for ni, n in enumerate(nodes):
+        np_ = f"{where}.nodes[{ni}]"
+        if not _obj(n):
+            errors.append(f"{np_} 必须是对象")
+            continue
+        nid = n.get("id")
+        if not _text(nid) or not ID_RE.match(str(nid)):
+            errors.append(f"{np_}.id 必须是英文/数字 id")
+        elif nid in node_ids:
+            errors.append(f"{np_}.id 重复：{nid}")
+        else:
+            node_ids.add(nid)
+        if not _text(n.get("label")):
+            errors.append(f"{np_}.label 不能为空")
+        elif len(str(n["label"]).strip()) > 12:
+            warnings.append(f"{np_}.label 有 {len(str(n['label']).strip())} 字，flow 节点标签建议不超过 8 字")
+        if "sub" in n and not isinstance(n.get("sub"), str):
+            errors.append(f"{np_}.sub 必须是字符串")
+        for axis in ("col", "row"):
+            if axis in n and (not isinstance(n[axis], int) or isinstance(n[axis], bool) or n[axis] < 0):
+                errors.append(f"{np_}.{axis} 必须是非负整数")
+
+    modes = defn.get("modes")
+    steps = defn.get("steps")
+    if modes is not None:
+        if not isinstance(modes, list) or not modes:
+            errors.append(f"{where}.modes 必须是非空数组")
+        else:
+            seen_m = set()
+            for mi, m in enumerate(modes):
+                mp = f"{where}.modes[{mi}]"
+                if not _obj(m):
+                    errors.append(f"{mp} 必须是对象")
+                    continue
+                mid = m.get("id")
+                if not _text(mid) or not ID_RE.match(str(mid)):
+                    errors.append(f"{mp}.id 必须是英文/数字 id")
+                elif mid in seen_m:
+                    errors.append(f"{mp}.id 重复：{mid}")
+                else:
+                    seen_m.add(mid)
+                if not _text(m.get("label")):
+                    errors.append(f"{mp}.label 不能为空")
+                _check_flow_steps(m.get("steps"), mp, node_ids, errors, warnings)
+    elif steps is not None:
+        _check_flow_steps(steps, where, node_ids, errors, warnings)
+    else:
+        errors.append(f"{where} 必须提供 modes 或 steps")
+
+
+def _check_state(defn, where: str, errors: list, warnings: list) -> None:
+    if not _obj(defn):
+        errors.append(f"{where} 必须是对象")
+        return
+    modes = defn.get("modes")
+    if not isinstance(modes, list) or len(modes) < 2:
+        errors.append(f"{where}.modes 至少要有 2 个切换状态")
+        return
+    mode_ids = set()
+    for mi, m in enumerate(modes):
+        mp = f"{where}.modes[{mi}]"
+        if not _obj(m):
+            errors.append(f"{mp} 必须是对象")
+            continue
+        mid = m.get("id")
+        if not _text(mid) or not ID_RE.match(str(mid)):
+            errors.append(f"{mp}.id 必须是英文/数字 id")
+        elif mid in mode_ids:
+            errors.append(f"{mp}.id 重复：{mid}")
+        else:
+            mode_ids.add(mid)
+        if not _text(m.get("label")):
+            errors.append(f"{mp}.label 不能为空")
+        cap = m.get("caption")
+        if not _text(cap):
+            errors.append(f"{mp}.caption 不能为空")
+        elif len(str(cap).strip()) > 32:
+            warnings.append(f"{mp}.caption 有 {len(str(cap).strip())} 字，状态字幕建议不超过 28 字")
+        if m.get("tone") is not None and m.get("tone") not in TONES:
+            errors.append(f"{mp}.tone 不支持：{m.get('tone')}（可选 {sorted(TONES)}）")
+
+        items = m.get("items")
+        if not isinstance(items, list) or not items:
+            errors.append(f"{mp}.items 必须是非空数组")
+            continue
+        item_ids = set()
+        has_links = isinstance(m.get("links"), list) and bool(m["links"])
+        for ii, it in enumerate(items):
+            ip = f"{mp}.items[{ii}]"
+            if not _obj(it):
+                errors.append(f"{ip} 必须是对象")
+                continue
+            iid = it.get("id")
+            if iid is not None:
+                if not _text(iid) or not ID_RE.match(str(iid)):
+                    errors.append(f"{ip}.id 必须是英文/数字 id")
+                elif iid in item_ids:
+                    errors.append(f"{ip}.id 重复：{iid}")
+                else:
+                    item_ids.add(iid)
+            elif has_links:
+                errors.append(f"{ip}.id 缺失（存在 links 时每项必须有唯一 id）")
+            if not _text(it.get("title")):
+                errors.append(f"{ip}.title 不能为空")
+            if not _text(it.get("value")):
+                errors.append(f"{ip}.value 不能为空")
+            if it.get("tone") is not None and it.get("tone") not in TONES:
+                errors.append(f"{ip}.tone 不支持：{it.get('tone')}（可选 {sorted(TONES)}）")
+        if "links" in m:
+            links = m.get("links")
+            if not isinstance(links, list):
+                errors.append(f"{mp}.links 必须是数组")
+            else:
+                for li, lk in enumerate(links):
+                    lp = f"{mp}.links[{li}]"
+                    if not _obj(lk):
+                        errors.append(f"{lp} 必须是对象")
+                        continue
+                    if lk.get("from") not in item_ids:
+                        errors.append(f"{lp}.from 指向不存在的 item：{lk.get('from')}")
+                    if lk.get("to") not in item_ids:
+                        errors.append(f"{lp}.to 指向不存在的 item：{lk.get('to')}")
+                    if lk.get("tone") is not None and lk.get("tone") not in TONES:
+                        errors.append(f"{lp}.tone 不支持：{lk.get('tone')}（可选 {sorted(TONES)}）")
+                    if "broken" in lk and not isinstance(lk.get("broken"), bool):
+                        errors.append(f"{lp}.broken 必须是布尔值")
+    if "defaultMode" in defn and defn.get("defaultMode") not in mode_ids:
+        errors.append(f"{where}.defaultMode 指向不存在的 mode：{defn.get('defaultMode')}")
 
 
 def _check_map(defn, where: str, errors: list, warnings: list, sec_ids: set) -> None:
@@ -252,6 +470,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             if not isinstance(blocks, list) or not blocks:
                 errors.append(f"{sp}.blocks 必须是非空数组")
                 continue
+            stage_cnt = 0
             for bi, b in enumerate(blocks):
                 bp = f"{sp}.blocks[{bi}]"
                 if not _obj(b):
@@ -263,6 +482,8 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                     continue
                 if t in ("p", "def", "quote", "trap", "exam", "svg") and not _text(b.get("x")):
                     errors.append(f"{bp}.x 不能为空")
+                if t == "p" and _text(b.get("x")) and len(_plain_markup(b["x"])) > 140:
+                    warnings.append(f"{bp} 单段超过 140 字，建议拆短或改用 flow/state 展示")
                 if t == "img":
                     if not _text(b.get("src")):
                         errors.append(f"{bp}.src 不能为空（相对路径）")
@@ -294,6 +515,14 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                                 errors.append(f"{bp}.rows[{ri}] 列数与 head 不一致")
                 if t == "map":
                     _check_map(b, bp, errors, warnings, set(sec_map.keys()))
+                if t == "flow":
+                    stage_cnt += 1
+                    _check_flow(b, bp, errors, warnings)
+                if t == "state":
+                    stage_cnt += 1
+                    _check_state(b, bp, errors, warnings)
+            if stage_cnt > 1:
+                warnings.append(f"{sp} 有 {stage_cnt} 个交互舞台（flow/state），建议一节最多 1 个以免应接不暇")
             if "marks" in s:
                 sec_text = "".join(_block_text(b) for b in blocks if _obj(b))
                 _check_marks(s["marks"], sp, sec_text, errors, warnings)
@@ -379,6 +608,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             if not isinstance(screens, list) or not screens:
                 errors.append(f"{lp}.screens 必须是非空数组")
                 continue
+            plain_run, warned_plain = 0, False
             for si, s in enumerate(screens):
                 sp = f"{lp}.screens[{si}]"
                 if not _obj(s):
@@ -389,8 +619,16 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                 if not _text(s.get("title")):
                     errors.append(f"{sp}.title 不能为空")
                 has_quiz = isinstance(s.get("quiz"), dict) and s["quiz"].get("questions")
-                if not has_quiz and not (isinstance(s.get("body"), list) and s["body"]):
-                    errors.append(f"{sp}.body 必须是非空文本数组（或提供 quiz）")
+                has_visual = any(s.get(k) for k in ("flow", "state", "map"))
+                if not has_quiz and not has_visual and not (isinstance(s.get("body"), list) and s["body"]):
+                    errors.append(f"{sp}.body 必须是非空文本数组（或提供 flow/state/map/quiz）")
+                if not has_visual and not has_quiz and not s.get("marks"):
+                    plain_run += 1
+                    if plain_run >= 3 and not warned_plain:
+                        warnings.append(f"{lp} 连续 {plain_run} 屏纯文字，建议穿插 flow/state/map 或自测")
+                        warned_plain = True
+                else:
+                    plain_run = 0
                 if "quiz" in s:
                     quiz = s["quiz"]
                     qs = quiz.get("questions") if isinstance(quiz, dict) else None
@@ -409,6 +647,10 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                                 errors.append(f"{qp}.answer 必须是有效选项下标")
                 if "map" in s:
                     _check_map(s["map"], f"{sp}.map", errors, warnings, set(sec_map.keys()))
+                if "flow" in s:
+                    _check_flow(s["flow"], f"{sp}.flow", errors, warnings)
+                if "state" in s:
+                    _check_state(s["state"], f"{sp}.state", errors, warnings)
                 if "marks" in s:
                     screen_text = (s.get("title") or "") + "".join(str(x) for x in (s.get("body") or []))
                     _check_marks(s["marks"], sp, screen_text, errors, warnings)
@@ -503,6 +745,10 @@ def stats(data: dict) -> dict:
         "intuitions": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "intuition"),
         "maps": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "map")
         + sum(1 for c in chs for l in c.get("lessons", []) for s in l.get("screens", []) if s.get("map")),
+        "flows": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "flow")
+        + sum(1 for c in chs for l in c.get("lessons", []) for s in l.get("screens", []) if s.get("flow")),
+        "states": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "state")
+        + sum(1 for c in chs for l in c.get("lessons", []) for s in l.get("screens", []) if s.get("state")),
         "marks": sum(len(s.get("marks") or []) for c in chs for s in c.get("sections", []))
         + sum(len(s.get("marks") or []) for c in chs for l in c.get("lessons", []) for s in l.get("screens", [])),
         "summaries": sum(1 for c in chs for s in c.get("sections", []) if s.get("summary")),
