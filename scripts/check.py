@@ -187,6 +187,21 @@ def _check_flow(defn, where: str, errors: list, warnings: list) -> None:
             if axis in n and (not isinstance(n[axis], int) or isinstance(n[axis], bool) or n[axis] < 0):
                 errors.append(f"{np_}.{axis} 必须是非负整数")
 
+    cells = {}
+    for ni, n in enumerate(nodes):
+        if not _obj(n):
+            continue
+        col, row = n.get("col", ni), n.get("row", 0)
+        if not isinstance(col, int) or not isinstance(row, int) or isinstance(col, bool) or isinstance(row, bool):
+            continue
+        key = (col, row)
+        if key in cells:
+            errors.append(
+                f"{where}.nodes[{ni}] 与 nodes[{cells[key]}] 都在 (col={col}, row={row})，两个盒子会叠在一起"
+            )
+        else:
+            cells[key] = ni
+
     modes = defn.get("modes")
     steps = defn.get("steps")
     if modes is not None:

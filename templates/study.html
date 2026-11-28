@@ -1969,11 +1969,22 @@ function edgeLabel(svg, points, text, tone){
   const bx = ok ? bb.x - 4 : -w / 2;
   const by = (bb && bb.height > 0) ? bb.y - 2.5 : -h + 3;
   g.insertBefore(stageSvgEl('rect', {x:r1(bx), y:r1(by), width:w, height:h, rx:4, fill:'#ffffff', stroke:pal.stroke, 'stroke-width':1}), t);
+  const vb = svg.viewBox && svg.viewBox.baseVal;
+  const svgW = vb ? vb.width : 0, svgH = vb ? vb.height : 0;
   const horiz = Math.abs(best.dx) >= Math.abs(best.dy);
   if(horiz){
-    g.setAttribute('transform', 'translate(' + r1(best.x) + ',' + r1(Math.max(14, best.y - 15)) + ')');
+    let cx = best.x;
+    if(svgW) cx = Math.min(Math.max(cx, w / 2 + 4), svgW - w / 2 - 4);
+    let cy = Math.max(14, best.y - 15);
+    if(svgH) cy = Math.min(cy, svgH - 16);
+    g.setAttribute('transform', 'translate(' + r1(cx) + ',' + r1(cy) + ')');
   } else {
-    g.setAttribute('transform', 'translate(' + r1(best.x + 12 + w / 2) + ',' + r1(best.y) + ')');
+    let cx = best.x + 12 + w / 2;
+    if(svgW && cx + w / 2 > svgW - 4) cx = best.x - 12 - w / 2;
+    if(svgW) cx = Math.min(Math.max(cx, w / 2 + 4), svgW - w / 2 - 4);
+    let cy = best.y;
+    if(svgH) cy = Math.min(Math.max(cy, 14), svgH - 14);
+    g.setAttribute('transform', 'translate(' + r1(cx) + ',' + r1(cy) + ')');
   }
 }
 function stageDur(points, slow){
@@ -2103,7 +2114,8 @@ function mountFlows(root, isPrint){
     }
     STAGE_CLEANUPS.push(function(){ stopAuto(); clearLocal(); });
 
-    const NW = 124, NH = 72, CX = 172, RY = 116, PX = 26, PY = 24;
+    const NW = 124, NH = 72, CX = 172, RY = 144, PX = 26, PY = 24;
+    const GAP = 3, LANE_GAP = 40, LANE_STEP = 28, PAIR_OFF = 6, PAIR_OUT = 14;
     const pos = {};
     let maxCol = 0, maxRow = 0;
     nodes.forEach(function(n, i){
@@ -2114,13 +2126,10 @@ function mountFlows(root, isPrint){
       pos[n.id] = {x: PX + c * CX, y: PY + rw * RY, w: NW, h: NH, node: n};
     });
     const vw = PX * 2 + maxCol * CX + NW;
-    const vh = PY * 2 + maxRow * RY + NH;
-    svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
-    svg.style.minWidth = Math.min(vw, 560) + 'px';
-    svg.style.maxWidth = Math.round(vw) + 'px';
+    const baseVh = PY * 2 + maxRow * RY + NH;
+    const gridBottom = PY + maxRow * RY + NH;
 
     function edgePts(u, v, shift){
-      const GAP = 3;
       const ux = u.x + u.w / 2, uy = u.y + u.h / 2;
       const vx = v.x + v.w / 2, vy = v.y + v.h / 2;
       if(Math.abs(uy - vy) < 10){
@@ -2143,6 +2152,97 @@ function mountFlows(root, isPrint){
       const y2 = vy > uy ? v.y - GAP : v.y + v.h + GAP;
       return [[x1, y1], [x2, y1], [x2, y2]];
     }
+
+    // 长边先按默认走法试一遍；穿过其它节点盒子的，改走行间/网格下方的通道。
+    function pathHits(pts, u, v){
+      for(let i = 0; i < pts.length - 1; i++){
+        const a = pts[i], b = pts[i + 1];
+        for(const id in pos){
+          const p = pos[id];
+          if(p === u || p === v) continue;
+          const l = p.x + 1, r = p.x + p.w - 1, t = p.y + 1, bo = p.y + p.h - 1;
+          if(Math.abs(a[1] - b[1]) < 0.6){
+            if(a[1] > t && a[1] < bo && Math.max(a[0], b[0]) > l && Math.min(a[0], b[0]) < r) return true;
+          } else if(Math.abs(a[0] - b[0]) < 0.6){
+            if(a[0] > l && a[0] < r && Math.max(a[1], b[1]) > t && Math.min(a[1], b[1]) < bo) return true;
+          }
+        }
+      }
+      return false;
+    }
+    function rowOf(p){ return Math.round((p.y - PY) / RY); }
+    function laneBaseY(u, v){
+      const ru = rowOf(u), rv = rowOf(v);
+      if(ru === rv){
+        if(ru < maxRow) return PY + NH + ru * RY + (RY - NH) / 2;
+        if(ru > 0) return PY + NH + (ru - 1) * RY + (RY - NH) / 2;
+        return gridBottom + LANE_GAP;
+      }
+      const lo = Math.min(ru, rv), hi = Math.max(ru, rv);
+      if(hi - lo === 1) return PY + NH + lo * RY + (RY - NH) / 2;
+      return gridBottom + LANE_GAP;
+    }
+    function lanePts(u, v, laneY, xOffU, xOffV){
+      const ux = u.x + u.w / 2 + (xOffU || 0), vx = v.x + v.w / 2 + (xOffV || 0);
+      const uy = laneY < u.y ? u.y : u.y + u.h;
+      const vy = laneY < v.y ? v.y - GAP : v.y + v.h + GAP;
+      return [[ux, uy], [ux, laneY], [vx, laneY], [vx, vy]];
+    }
+    function routeEdge(u, v, shift, laneIdx, isPair, forceLane){
+      const def = edgePts(u, v, shift);
+      if(!forceLane && !pathHits(def, u, v)) return {pts: def, y: null};
+      const base = laneBaseY(u, v);
+      const inBand = base > gridBottom + 0.5;
+      const laneY = inBand ? base + laneIdx * LANE_STEP : base + (isPair ? (laneIdx === 0 ? -14 : 14) : 0);
+      let ou = 0, ov = 0;
+      if(isPair){
+        if(Math.abs(u.y - v.y) < 10){
+          // 同一排的往返对：两条通道的竖段一内一外，避免交叉。
+          const leftFirst = u.x <= v.x;
+          const off = laneIdx === 0 ? PAIR_OFF : PAIR_OUT;
+          ou = leftFirst ? -off : off;
+          ov = leftFirst ? off : -off;
+        } else {
+          ou = ov = laneIdx === 0 ? -PAIR_OFF : PAIR_OFF;
+        }
+      }
+      return {pts: lanePts(u, v, laneY, ou, ov), y: laneY};
+    }
+    function pairFlags(edges){
+      const pm = {}, hit = {};
+      edges.forEach(function(e){
+        const key = [e.from, e.to].sort().join('->');
+        (pm[key] = pm[key] || []).push(e);
+        const u = pos[e.from], v = pos[e.to];
+        if(u && v && !hit[key]) hit[key] = pathHits(edgePts(u, v, 0), u, v);
+      });
+      return {pm: pm, hit: hit};
+    }
+    function isReversePair(mates){
+      return mates.length === 2 && mates[0].from === mates[1].to && mates[0].to === mates[1].from;
+    }
+
+    // 一次性扫完所有 mode/step 的通道位置，viewBox 定高，切步不跳。
+    let maxLaneY = 0;
+    modes.forEach(function(m){
+      (m.steps || []).forEach(function(st){
+        const es = st.edges || [];
+        const pf = pairFlags(es), seen = {};
+        es.forEach(function(e){
+          const u = pos[e.from], v = pos[e.to];
+          if(!u || !v) return;
+          const key = [e.from, e.to].sort().join('->');
+          const idx = seen[key] || 0; seen[key] = idx + 1;
+          const isPair = isReversePair(pf.pm[key] || []);
+          const rt = routeEdge(u, v, 0, isPair ? Math.min(idx, 1) : 0, isPair, isPair && pf.hit[key]);
+          if(rt.y != null && rt.y > maxLaneY) maxLaneY = rt.y;
+        });
+      });
+    });
+    const vh = Math.max(baseVh, maxLaneY + PY);
+    svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    svg.style.minWidth = Math.min(vw, 560) + 'px';
+    svg.style.maxWidth = Math.round(vw) + 'px';
 
     function render(){
       if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
@@ -2169,8 +2269,8 @@ function mountFlows(root, isPrint){
       svg.innerHTML = '';
       const defs = stageSvgEl('defs');
       Object.keys(STAGE_TONES).forEach(function(tn){
-        const m = stageSvgEl('marker', {id:'farr-' + tn, viewBox:'0 0 10 10', refX:'8', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto'});
-        m.appendChild(stageSvgEl('path', {d:'M 1 1.5 L 8 5 L 1 8.5', fill:'none', stroke: STAGE_TONES[tn].solid, 'stroke-width':1.7, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+        const m = stageSvgEl('marker', {id:'farr-' + tn, viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'14', markerHeight:'14', markerUnits:'userSpaceOnUse', orient:'auto'});
+        m.appendChild(stageSvgEl('path', {d:'M 0.6 2.3 L 9 5 L 0.6 7.7 z', fill: STAGE_TONES[tn].solid}));
         defs.appendChild(m);
       });
       svg.appendChild(defs);
@@ -2181,11 +2281,7 @@ function mountFlows(root, isPrint){
 
       // 连线先画（在节点下面）
       const edges = st.edges || [];
-      const pairCount = {};
-      edges.forEach(function(e){
-        const key = [e.from, e.to].sort().join('->');
-        pairCount[key] = (pairCount[key] || 0) + 1;
-      });
+      const pf = pairFlags(edges);
       const pairSeen = {};
       let maxEnd = 0;
       edges.forEach(function(e, ei){
@@ -2194,8 +2290,11 @@ function mountFlows(root, isPrint){
         const key = [e.from, e.to].sort().join('->');
         const idx = pairSeen[key] || 0;
         pairSeen[key] = idx + 1;
-        const shift = pairCount[key] > 1 ? (idx % 2 === 0 ? -10 : 10) : 0;
-        const pts = edgePts(u, v, shift);
+        const mates = pf.pm[key] || [];
+        const isPair = isReversePair(mates);
+        const laneIdx = isPair ? Math.min(idx, 1) : 0;
+        const shift = (mates.length > 1) ? (idx === 0 ? -6 : 6) : 0;
+        const pts = routeEdge(u, v, shift, laneIdx, isPair, isPair && pf.hit[key]).pts;
         const tn = STAGE_TONES[e.tone] ? e.tone : 'brand';
         const col = STAGE_TONES[tn].solid;
         const dStr = pts.map(function(p, pi){ return (pi === 0 ? 'M ' : 'L ') + r1(p[0]) + ' ' + r1(p[1]); }).join(' ');
