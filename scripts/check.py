@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img", "intuition", "map", "flow", "state"}
+BLOCK_TYPES = {"p", "ul", "ol", "table", "kv", "def", "quote", "trap", "exam", "svg", "img", "intuition", "map", "tree", "points", "flow", "state"}
 SCREEN_TYPES = {"hook", "concept", "example", "check", "summary"}
 TAGS = {"必背", "对比", "机制", "应用", "易错", "计算"}
 WEIGHTS = {"高", "中", "低"}
@@ -46,6 +46,11 @@ def _plain_markup(s: str) -> str:
     s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
     s = re.sub(r"\[\[([^\]]+)\]\]", r"\1", s)
     return s.replace("`", "")
+
+
+def _label_width(s: str) -> float:
+    """按 12px 估算连线标签宽度（px）：汉字 12，英文/数字/空格 6。"""
+    return sum(12.0 if ord(ch) > 0x2E80 else 6.0 for ch in str(s))
 
 
 def _block_text(b) -> str:
@@ -145,6 +150,10 @@ def _check_flow_steps(steps, where: str, node_ids: set, errors: list, warnings: 
                         errors.append(f"{ep}.tone 不支持：{e.get('tone')}（可选 {sorted(TONES)}）")
                     if "label" in e and not isinstance(e.get("label"), str):
                         errors.append(f"{ep}.label 必须是字符串")
+                    elif _text(e.get("label")) and _label_width(e["label"]) > 38:
+                        warnings.append(
+                            f"{ep}.label 偏长（{e['label']}），连线标签建议 ≤3 个汉字；完整解释放 caption"
+                        )
 
 
 def _check_flow(defn, where: str, errors: list, warnings: list) -> None:
@@ -338,6 +347,51 @@ def _check_map(defn, where: str, errors: list, warnings: list, sec_ids: set) -> 
         warnings.append(f"{where}.caption 偏长，导图说明建议一句话")
 
 
+def _check_tree(defn, where: str, errors: list, warnings: list, sec_ids: set) -> None:
+    """节级竖树：结构同 map，但更短、更浅、节点更少。"""
+    _check_map(defn, where, errors, warnings, sec_ids)
+    if not _obj(defn):
+        return
+    nodes = defn.get("nodes")
+    if not isinstance(nodes, list):
+        return
+    if not 5 <= len(nodes) <= 20:
+        warnings.append(f"{where} 有 {len(nodes)} 个节点，节级树建议 5–20 个")
+    parent = {}
+    for n in nodes:
+        if not _obj(n) or not _text(n.get("id")):
+            continue
+        parent[n["id"]] = n.get("p")
+        if _text(n.get("label")) and _label_width(n["label"]) > 120:
+            warnings.append(f"{where}.nodes[{n['id']}].label 偏长（{n['label']}），树节点建议不超过 10 个汉字")
+        if _text(n.get("note")) and _label_width(n["note"]) > 168:
+            warnings.append(f"{where}.nodes[{n['id']}].note 偏长（{n['note']}），注释建议不超过 14 个汉字")
+    deepest = 1
+    for nid in parent:
+        cur, d, seen = nid, 1, set()
+        while cur in parent and parent.get(cur) not in (None, "__root"):
+            if cur in seen:
+                break
+            seen.add(cur)
+            cur = parent[cur]
+            d += 1
+        deepest = max(deepest, d)
+    if deepest > 4:
+        warnings.append(f"{where} 有 {deepest} 层，树建议不超过 4 层（再深改用表格或拆节）")
+
+
+def _check_points(b, where: str, errors: list, warnings: list) -> None:
+    items = b.get("items")
+    if not isinstance(items, list) or not items or any(not _text(x) for x in items):
+        errors.append(f"{where}.items 必须是非空字符串数组")
+        return
+    if not 3 <= len(items) <= 5:
+        warnings.append(f"{where} 有 {len(items)} 条要点，首屏建议 3–5 条")
+    for i, x in enumerate(items):
+        if len(x) > 28:
+            warnings.append(f"{where}.items[{i}] 有 {len(x)} 字，要点建议不超过 20 字")
+
+
 def _check_marks(marks, where: str, text: str, errors: list, warnings: list) -> None:
     if not isinstance(marks, list) or not marks:
         errors.append(f"{where}.marks 必须是非空数组")
@@ -365,21 +419,59 @@ def _check_marks(marks, where: str, text: str, errors: list, warnings: list) -> 
                 warnings.append(f"{mp}.note 有 {len(m['note'])} 字，便签建议不超过 20 字")
 
 
+def _block_focus(b) -> bool:
+    """首屏结构焦点：tree / map / flow / state / lead 表。fold:true 的不算。"""
+    if not _obj(b) or b.get("fold") is True:
+        return False
+    return b.get("t") in ("tree", "map", "flow", "state") or (
+        b.get("t") == "table" and b.get("lead") is True
+    )
+
+
+def _first_screen_text(s) -> str:
+    """首屏正文预算：summary + 首屏可见的文字块；图/表/舞台内文字不计。"""
+    blocks = s.get("blocks") or []
+    folds = any(_block_focus(b) for b in blocks)
+    parts = [s.get("summary") or ""]
+    for b in blocks:
+        if not _obj(b):
+            continue
+        t = b.get("t")
+        if t in ("tree", "map", "flow", "state", "table", "svg", "img"):
+            continue
+        if b.get("fold") is True:
+            continue
+        if folds and not (t in ("intuition", "points") or b.get("lead") is True):
+            continue
+        parts.append(_block_text(b))
+    return _plain_markup("".join(parts))
+
+
+def _prose_text(blocks) -> str:
+    """只算讲道理的正文块，用来判断「这一节是不是文字墙」。"""
+    parts = []
+    for b in blocks:
+        if not _obj(b):
+            continue
+        if b.get("t") in ("p", "ul", "ol", "kv", "def", "quote", "trap", "exam", "intuition"):
+            parts.append(_block_text(b))
+    return _plain_markup("".join(parts))
+
+
 def _ink_visible_text(blocks) -> str:
     """圈画只能锚在首屏一直可见的正文上。
 
-    有交互舞台或 lead 表的小节，其余块会被折叠进「考场完整口径与细节」；
-    flow/state 内部的步骤与模式是切换显示的，也不能当锚点。
+    有结构焦点的小节，其余块会被折叠进「考场完整口径与细节」；
+    flow/state/tree/map 内部的步骤与节点是切换或图形，不能当锚点。
     """
-    folds = any(
-        _obj(b) and (b.get("t") in ("flow", "state") or (b.get("t") == "table" and b.get("lead") is True))
-        for b in blocks
-    )
+    folds = any(_block_focus(b) for b in blocks)
     safe = []
     for b in blocks:
-        if not _obj(b) or b.get("t") in ("flow", "state", "map"):
+        if not _obj(b) or b.get("t") in ("flow", "state", "map", "tree"):
             continue
-        if folds and b.get("lead") is not True and b.get("t") != "intuition":
+        if b.get("fold") is True:
+            continue
+        if folds and b.get("lead") is not True and b.get("t") not in ("intuition", "points"):
             continue
         safe.append(b)
     return "".join(_block_text(b) for b in safe)
@@ -473,6 +565,8 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             secs = []
         if not secs:
             warnings.append(f"{p} 没有讲义小节（sections），讲义视图该章会只剩导语")
+        if "map" in ch:
+            _check_map(ch["map"], f"{p}.map", errors, warnings, set(sec_map.keys()))
         for si, s in enumerate(secs):
             sp = f"{p}.sections[{si}]"
             if not _obj(s):
@@ -551,6 +645,10 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                                 errors.append(f"{bp}.rows[{ri}] 列数与 head 不一致")
                 if t == "map":
                     _check_map(b, bp, errors, warnings, set(sec_map.keys()))
+                if t == "tree":
+                    _check_tree(b, bp, errors, warnings, set(sec_map.keys()))
+                if t == "points":
+                    _check_points(b, bp, errors, warnings)
                 if t == "flow":
                     stage_cnt += 1
                     _check_flow(b, bp, errors, warnings)
@@ -560,13 +658,36 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                     modes = b.get("modes")
                     n_modes = len(modes) if isinstance(modes, list) else 0
                     title = b.get("title") or ""
-                    if n_modes >= 4 or (n_modes >= 3 and re.search(r"(?<![A-Za-z])vs(?![A-Za-z])", title, re.I)):
+                    blob = " ".join(
+                        [str(title)]
+                        + [str(m.get("label") or "") for m in modes if _obj(m)]
+                        + [str(m.get("caption") or "") for m in modes if _obj(m)]
+                    )
+                    compare2 = bool(re.search(r"(?<![A-Za-z])vs(?![A-Za-z])|对比|比较|区别|异同", blob, re.I))
+                    compare3 = bool(re.search(r"(?<![A-Za-z])vs(?![A-Za-z])|对比|比较", str(title), re.I))
+                    if n_modes >= 4 or (n_modes >= 3 and compare3):
                         warnings.append(
                             f"{bp} 是 {n_modes} 个并列对象的横向对比，改用 table 一屏看全"
                             "（state 只留给同一对象的状态/条件切换）"
                         )
+                    elif n_modes == 2 and compare2:
+                        warnings.append(
+                            f"{bp} 是 2 个并列对象的对比，改用 table 两列对照"
+                            "（state 只留给同一对象的状态/条件切换）"
+                        )
             if stage_cnt > 1:
                 warnings.append(f"{sp} 有 {stage_cnt} 个交互舞台（flow/state），建议一节最多 1 个以免应接不暇")
+            if _text(s.get("summary")) and len(_plain_markup(s["summary"])) > 60:
+                warnings.append(f"{sp}.summary 有 {len(_plain_markup(s['summary']))} 字，一句话结论建议不超过 48 字")
+            first_len = len(_first_screen_text(s))
+            if first_len > 260:
+                warnings.append(
+                    f"{sp} 首屏正文约 {first_len} 字，超过 260 字预算：只留结论 + 结构 + 3–5 条要点，其余收进折叠区"
+                )
+            if len(_prose_text(blocks)) > 300 and not any(_block_focus(b) for b in blocks):
+                warnings.append(
+                    f"{sp} 正文较长但没有结构焦点：补 tree / map / flow / state 或 lead 表，别让首屏直接铺长文"
+                )
             if "marks" in s:
                 sec_text = "".join(_block_text(b) for b in blocks if _obj(b))
                 _check_marks(s["marks"], sp, sec_text, errors, warnings)
@@ -789,7 +910,10 @@ def stats(data: dict) -> dict:
         "optional": sum(1 for k in cards if k.get("optional")),
         "intuitions": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "intuition"),
         "maps": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "map")
-        + sum(1 for c in chs for l in c.get("lessons", []) for s in l.get("screens", []) if s.get("map")),
+        + sum(1 for c in chs for l in c.get("lessons", []) for s in l.get("screens", []) if s.get("map"))
+        + sum(1 for c in chs if c.get("map")),
+        "trees": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "tree"),
+        "points": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "points"),
         "flows": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "flow")
         + sum(1 for c in chs for l in c.get("lessons", []) for s in l.get("screens", []) if s.get("flow")),
         "states": sum(1 for c in chs for s in c.get("sections", []) for b in s.get("blocks", []) if b.get("t") == "state")

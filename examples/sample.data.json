@@ -73,49 +73,6 @@
               "t": "exam",
               "tag": "必背",
               "x": "长短两个定义都要能默写，短定义的关键词是**按需**、**可动态伸缩**、**廉价**。"
-            },
-            {
-              "t": "state",
-              "title": "三种服务模型边界对比",
-              "defaultMode": "paas",
-              "modes": [
-                {
-                  "id": "iaas",
-                  "label": "IaaS",
-                  "badge": "基础设施",
-                  "tone": "brand",
-                  "caption": "云商管硬件与虚拟化，你管操作系统往上全部。",
-                  "items": [
-                    { "title": "云商负责", "value": "服务器 / 虚拟化", "tone": "brand" },
-                    { "title": "用户负责", "value": "OS / 中间件 / 代码", "tone": "ok" },
-                    { "title": "典型例子", "value": "ECS 云主机", "sub": "别误当成 PaaS" }
-                  ]
-                },
-                {
-                  "id": "paas",
-                  "label": "PaaS",
-                  "badge": "平台即服务",
-                  "tone": "ok",
-                  "caption": "云商管到运行环境，你只传代码与数据。",
-                  "items": [
-                    { "title": "云商负责", "value": "硬件 + OS + 运行时", "tone": "brand" },
-                    { "title": "用户负责", "value": "应用代码与数据", "tone": "ok" },
-                    { "title": "典型例子", "value": "容器托管 / 应用引擎" }
-                  ]
-                },
-                {
-                  "id": "saas",
-                  "label": "SaaS",
-                  "badge": "软件即服务",
-                  "tone": "hot",
-                  "caption": "全栈由云商托管，用户打开浏览器直接用。",
-                  "items": [
-                    { "title": "云商负责", "value": "从硬件到应用全包", "tone": "brand" },
-                    { "title": "用户负责", "value": "仅使用软件功能", "tone": "hot" },
-                    { "title": "典型例子", "value": "在线文档 / 企业邮箱" }
-                  ]
-                }
-              ]
             }
           ],
           "summary": "这一节的一句话结论：先看场景，再记定义与对比。",
@@ -123,6 +80,92 @@
           "cardIds": [
             "1-01",
             "1-02"
+          ]
+        },
+        {
+          "id": "ch1-2",
+          "title": "三种服务模型",
+          "summary": "分界线是用户还要自己管到哪层：IaaS 硬件、PaaS 环境、SaaS 软件。",
+          "src": "样例",
+          "blocks": [
+            {
+              "t": "tree",
+              "root": "三种服务模型",
+              "nodes": [
+                {
+                  "id": "iaas",
+                  "p": "__root",
+                  "label": "IaaS",
+                  "note": "给硬件"
+                },
+                {
+                  "id": "i1",
+                  "p": "iaas",
+                  "label": "用户管 OS 与中间件"
+                },
+                {
+                  "id": "paas",
+                  "p": "__root",
+                  "label": "PaaS",
+                  "note": "给运行环境"
+                },
+                {
+                  "id": "p1",
+                  "p": "paas",
+                  "label": "用户只传代码"
+                },
+                {
+                  "id": "saas",
+                  "p": "__root",
+                  "label": "SaaS",
+                  "note": "给现成软件"
+                },
+                {
+                  "id": "s1",
+                  "p": "saas",
+                  "label": "用户直接用"
+                },
+                {
+                  "id": "rule",
+                  "p": "__root",
+                  "label": "判断口诀",
+                  "note": "用户还要管到哪层"
+                }
+              ]
+            },
+            {
+              "t": "points",
+              "items": [
+                "IaaS 给硬件，PaaS 给环境，SaaS 给软件",
+                "判断口诀：用户还要自己管到哪层",
+                "越往上越省事，可控范围越小"
+              ]
+            },
+            {
+              "t": "table",
+              "head": [
+                "模型",
+                "用户还要管什么",
+                "例子"
+              ],
+              "rows": [
+                [
+                  "IaaS",
+                  "OS、中间件、运行环境",
+                  "EC2 / ECS"
+                ],
+                [
+                  "PaaS",
+                  "只写代码与数据",
+                  "GAE / Heroku"
+                ],
+                [
+                  "SaaS",
+                  "直接用功能",
+                  "企业邮箱 / 在线文档"
+                ]
+              ]
+            }
           ]
         }
       ],
@@ -163,7 +206,27 @@
           "optional": false
         }
       ],
-      "weight": "高"
+      "weight": "高",
+      "map": {
+        "root": "大数据与云计算",
+        "caption": "从关系与定义，到三种服务模型。",
+        "nodes": [
+          {
+            "id": "rel",
+            "p": "__root",
+            "label": "大数据与云计算",
+            "note": "关系与定义",
+            "sec": "ch1-1"
+          },
+          {
+            "id": "svc",
+            "p": "__root",
+            "label": "三种服务模型",
+            "note": "IaaS / PaaS / SaaS",
+            "sec": "ch1-2"
+          }
+        ]
+      }
     },
     {
       "id": "ch5",
@@ -230,33 +293,103 @@
               "t": "flow",
               "title": "HBase 三层寻址路径",
               "nodes": [
-                { "id": "cli", "label": "Client", "sub": "客户端", "col": 0, "row": 0 },
-                { "id": "zk", "label": "ZooKeeper", "sub": "入口", "col": 1, "row": 0 },
-                { "id": "root", "label": "-ROOT-", "sub": "单 Region", "col": 2, "row": 0 },
-                { "id": "meta", "label": ".META.", "sub": "索引表", "col": 3, "row": 0 },
-                { "id": "rs", "label": "RegionServer", "sub": "存实际数据", "col": 3, "row": 1 }
+                {
+                  "id": "cli",
+                  "label": "Client",
+                  "sub": "客户端",
+                  "col": 0,
+                  "row": 0
+                },
+                {
+                  "id": "zk",
+                  "label": "ZooKeeper",
+                  "sub": "入口",
+                  "col": 1,
+                  "row": 0
+                },
+                {
+                  "id": "root",
+                  "label": "-ROOT-",
+                  "sub": "单 Region",
+                  "col": 2,
+                  "row": 0
+                },
+                {
+                  "id": "meta",
+                  "label": ".META.",
+                  "sub": "索引表",
+                  "col": 3,
+                  "row": 0
+                },
+                {
+                  "id": "rs",
+                  "label": "RegionServer",
+                  "sub": "存实际数据",
+                  "col": 3,
+                  "row": 1
+                }
               ],
               "steps": [
                 {
                   "caption": "第 1 步：问 ZooKeeper 拿 -ROOT- 表位置。",
-                  "active": ["cli", "zk"],
-                  "edges": [{ "from": "cli", "to": "zk", "label": "问入口", "tone": "brand" }]
+                  "active": [
+                    "cli",
+                    "zk"
+                  ],
+                  "edges": [
+                    {
+                      "from": "cli",
+                      "to": "zk",
+                      "label": "问入口",
+                      "tone": "brand"
+                    }
+                  ]
                 },
                 {
                   "caption": "第 2 步：查 -ROOT- 定位到 .META. 表。",
-                  "active": ["zk", "root", "meta"],
+                  "active": [
+                    "zk",
+                    "root",
+                    "meta"
+                  ],
                   "edges": [
-                    { "from": "zk", "to": "root", "tone": "brand" },
-                    { "from": "root", "to": "meta", "label": "查索引", "tone": "brand" }
+                    {
+                      "from": "zk",
+                      "to": "root",
+                      "tone": "brand"
+                    },
+                    {
+                      "from": "root",
+                      "to": "meta",
+                      "label": "查索引",
+                      "tone": "brand"
+                    }
                   ]
                 },
                 {
                   "caption": "第 3 步：直连 RegionServer，不经 Master。",
-                  "active": ["cli", "rs"],
-                  "states": { "rs": { "text": "直接命中", "tone": "ok" } },
+                  "active": [
+                    "cli",
+                    "rs"
+                  ],
+                  "states": {
+                    "rs": {
+                      "text": "直接命中",
+                      "tone": "ok"
+                    }
+                  },
                   "edges": [
-                    { "from": "meta", "to": "rs", "tone": "ok" },
-                    { "from": "cli", "to": "rs", "label": "缓存直连", "tone": "ok" }
+                    {
+                      "from": "meta",
+                      "to": "rs",
+                      "tone": "ok"
+                    },
+                    {
+                      "from": "cli",
+                      "to": "rs",
+                      "label": "直连",
+                      "tone": "ok"
+                    }
                   ]
                 }
               ]
@@ -266,11 +399,36 @@
               "root": "HBase 数据模型",
               "caption": "四维坐标：表由行键、列族、列限定符、时间戳共同定位。",
               "nodes": [
-                { "id": "table", "p": "__root", "label": "表 Table", "note": "行的集合" },
-                { "id": "row", "p": "table", "label": "行键 RowKey", "note": "唯一、按字典序" },
-                { "id": "cf", "p": "table", "label": "列族 ColumnFamily", "note": "访问控制单元" },
-                { "id": "cell", "p": "table", "label": "单元格 Cell", "note": "行 + 列族 + 限定符" },
-                { "id": "ts", "p": "cell", "label": "时间戳", "note": "保留多个版本" }
+                {
+                  "id": "table",
+                  "p": "__root",
+                  "label": "表 Table",
+                  "note": "行的集合"
+                },
+                {
+                  "id": "row",
+                  "p": "table",
+                  "label": "行键 RowKey",
+                  "note": "唯一、按字典序"
+                },
+                {
+                  "id": "cf",
+                  "p": "table",
+                  "label": "列族 ColumnFamily",
+                  "note": "访问控制单元"
+                },
+                {
+                  "id": "cell",
+                  "p": "table",
+                  "label": "单元格 Cell",
+                  "note": "行 + 列族 + 限定符"
+                },
+                {
+                  "id": "ts",
+                  "p": "cell",
+                  "label": "时间戳",
+                  "note": "保留多个版本"
+                }
               ]
             }
           ],
@@ -310,8 +468,16 @@
                 "- 代价是僵硬：改结构就得动整张表的数据"
               ],
               "marks": [
-                { "find": "所有行必须有完全相同的字段", "shape": "box", "note": "这就是僵硬的根源" },
-                { "find": "改结构就得动整张表的数据", "shape": "underline", "note": "停机 4 小时的真相" }
+                {
+                  "find": "所有行必须有完全相同的字段",
+                  "shape": "box",
+                  "note": "这就是僵硬的根源"
+                },
+                {
+                  "find": "改结构就得动整张表的数据",
+                  "shape": "underline",
+                  "note": "停机 4 小时的真相"
+                }
               ],
               "state": {
                 "title": "关系型 vs NoSQL 取舍",
@@ -323,10 +489,27 @@
                     "tone": "brand",
                     "caption": "所有行严格对齐，改结构要锁表迁移全量数据。",
                     "items": [
-                      { "id": "schema", "title": "表结构", "value": "严格固定", "tone": "brand" },
-                      { "id": "cost", "title": "改字段代价", "value": "锁表重整", "tone": "hot" }
+                      {
+                        "id": "schema",
+                        "title": "表结构",
+                        "value": "严格固定",
+                        "tone": "brand"
+                      },
+                      {
+                        "id": "cost",
+                        "title": "改字段代价",
+                        "value": "锁表重整",
+                        "tone": "hot"
+                      }
                     ],
-                    "links": [{ "from": "schema", "to": "cost", "tone": "hot", "label": "导致" }]
+                    "links": [
+                      {
+                        "from": "schema",
+                        "to": "cost",
+                        "tone": "hot",
+                        "label": "导致"
+                      }
+                    ]
                   },
                   {
                     "id": "nosql",
@@ -335,10 +518,27 @@
                     "tone": "ok",
                     "caption": "每行按需自带列标签，新字段直接写入不锁表。",
                     "items": [
-                      { "id": "schema", "title": "表结构", "value": "动态稀疏", "tone": "ok" },
-                      { "id": "cost", "title": "改字段代价", "value": "零停机", "tone": "ok" }
+                      {
+                        "id": "schema",
+                        "title": "表结构",
+                        "value": "动态稀疏",
+                        "tone": "ok"
+                      },
+                      {
+                        "id": "cost",
+                        "title": "改字段代价",
+                        "value": "零停机",
+                        "tone": "ok"
+                      }
                     ],
-                    "links": [{ "from": "schema", "to": "cost", "tone": "ok", "label": "实现" }]
+                    "links": [
+                      {
+                        "from": "schema",
+                        "to": "cost",
+                        "tone": "ok",
+                        "label": "实现"
+                      }
+                    ]
                   }
                 ]
               }
