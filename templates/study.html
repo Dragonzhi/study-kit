@@ -2020,7 +2020,8 @@ function runStageParticle(svg, points, color, durationMs, delayMs, rafBag){
       g.setAttribute('transform', 'translate(' + r1(last[0]) + ',' + r1(last[1]) + ')');
       return;
     }
-    g.setAttribute('opacity', '1');
+    // 起步第一帧也不显示，避免后台标签页冻在起点时看起来像箭头被换成了球
+    g.setAttribute('opacity', p > 0.01 ? '1' : '0');
     const dist = easeStage(p) * totalLen;
     let acc = 0, x = points[0][0], y = points[0][1];
     for(let j = 0; j < segs.length; j++){
@@ -2081,6 +2082,8 @@ function mountFlows(root, isPrint){
       rafBag = [];
       stoppers.forEach(function(fn){ try{ fn(); }catch(e){} });
       stoppers = [];
+      // 离屏暂停时把没飞完的圆点一起清掉，别让它们冻在连线上
+      $$('.flow-svg > g[opacity]', fig).forEach(function(g){ g.remove(); });
     }
     function stopAuto(){
       autoOn = false;
@@ -2166,8 +2169,8 @@ function mountFlows(root, isPrint){
       svg.innerHTML = '';
       const defs = stageSvgEl('defs');
       Object.keys(STAGE_TONES).forEach(function(tn){
-        const m = stageSvgEl('marker', {id:'farr-' + tn, viewBox:'0 0 10 10', refX:'8', refY:'5', markerWidth:'6', markerHeight:'6', orient:'auto'});
-        m.appendChild(stageSvgEl('path', {d:'M 0 1.5 L 8 5 L 0 8.5 z', fill: STAGE_TONES[tn].solid}));
+        const m = stageSvgEl('marker', {id:'farr-' + tn, viewBox:'0 0 10 10', refX:'8', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto'});
+        m.appendChild(stageSvgEl('path', {d:'M 1 1.5 L 8 5 L 1 8.5', fill:'none', stroke: STAGE_TONES[tn].solid, 'stroke-width':1.7, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
         defs.appendChild(m);
       });
       svg.appendChild(defs);
@@ -2265,16 +2268,19 @@ function mountFlows(root, isPrint){
       });
     }
     render();
+    if(!isPrint && !onScreen(fig)) clearLocal();
     if(!isPrint && 'IntersectionObserver' in window){
       if(!mountFlows._io){
         mountFlows._io = new IntersectionObserver(function(entries){
           entries.forEach(function(en){
             const f = en.target;
-            if(!en.isIntersecting && f.__flowPause) f.__flowPause();
+            if(en.isIntersecting){ if(f.__flowPlay) f.__flowPlay(); }
+            else if(f.__flowPause) f.__flowPause();
           });
         }, {rootMargin: '0px 0px -5% 0px'});
       }
       fig.__flowPause = function(){ stopAuto(); clearLocal(); };
+      fig.__flowPlay = function(){ render(); };
       mountFlows._io.observe(fig);
     }
   });
