@@ -12,6 +12,7 @@
 | **Study-Mate** | DSH 插件（含 Skill + 阅读工作区） | 定路线、讲知识、带做项目，学透一门科目 |
 | **OpenMAIC** | 独立平台（Node + PostgreSQL） | 把主题或材料生成一整堂多智能体互动课堂 |
 | **LearnHarness** | 桌面应用（AGPL-3.0） | 探测理解边界 → 最小依赖树 → 预测式教学 → 图谱持久化 |
+| **DeepTutor**（HKUDS） | 本地 Web 服务（pip / Docker，Apache-2.0） | 带出处 RAG 的六模式辅导运行时 + 跨会话三层记忆 |
 
 ## 逐家判断
 
@@ -71,6 +72,29 @@ DSH 生态里热度最高的学习插件，定路线、讲知识、带做项目�
 
 **代价**：桌面 app，本地跑，要自己配 key 或订阅。它的 Graph 设计（命题 + 推理链的紧凑上下文格式）值得读，但为复习两周的课装一整套没必要。
 
+### DeepTutor（HKUDS）
+
+港大数据智能实验室开源的学习工作区，Apache-2.0。不是 skill，是**装在本机跑起来的服务**：`pip install deeptutor && deeptutor init && deeptutor start`，默认 `127.0.0.1:3782`，数据落在你选定的数据目录（如 `my-deeptutor/data`）里的 `knowledge_bases/`、`memory/`、`workspaces/`。
+
+**增量**：三条本包拿不到的。
+
+1. **带出处的随时追问**。多引擎 RAG（LlamaIndex / GraphRAG / LightRAG / PageIndex / Obsidian Vault）把课程材料建成索引，问答附引用。复习页的「问 AI」只能把拼好的提示词交给你，DeepTutor 能让同一批课件在追问时自己浮出原文。
+2. **跨会话记忆**。L1 轨迹 / L2 摘要 / L3 学习者画像三层，且**用户可见可编辑**——错了能当场改，不像黑箱假设。本包的掌握度要自己跑脚本才更新，它聊完就在。
+3. **到期提醒落到 IM**。Partners 可接飞书/Telegram 等渠道定时推复习；本包没有主动触达能力，只能等你来问。
+
+**能力名**（`deeptutor run <capability>` 或 `--format json`）：`chat`、`deep_solve`、`deep_question`（出题）、`deep_research`、`visualize`、`math_animator`、`mastery_path`（掌握门控）。支持 `--kb` 指定知识库、`--language zh`。
+
+**代价**：要起进程、配 provider、建索引；一份能用中的 KB 比一份复习页贵得多。
+
+**什么时候用**：材料已经数字化（课件 md、笔记、旧卷），且你要**反复追问**而不是通读一遍；或想要一台能记住你弱点、到期主动催的常驻辅导。
+
+**什么时候不用**：只剩两周、目标是把概念背准。建 KB 的时间足够你把复习页刷三轮；此时本包足够。
+
+**两个实测坑**：
+
+- CLI 按**当前目录**找数据目录。必须在 `my-deeptutor/` 下执行 `deeptutor kb list`，否则读到空工作区并报 `Status: invalid`（Windows 下中文路径还会显示成乱码，属正常）。
+- 它的 skill 与本研究包**同族**：`SKILL.md` + `references/`，frontmatter 是 `name` / `description` / `tags` / `always` / `requires`。方法论可移植，但 `scripts/`、`templates/`、图标 sprite 这些依赖本仓库构建流程的部分搬不过去。
+
 ## 决策表
 
 | 你的处境 | 用什么 |
@@ -82,12 +106,25 @@ DSH 生态里热度最高的学习插件，定路线、讲知识、带做项目�
 | 概念想不通，全是抽象名词 | 本包的破冰 |
 | 读懂了但考不出来 | 本包的测验 |
 | 只剩两周，要把六章背准 | 本包足够，别装新东西 |
+| 课件已数字化，想随时带出处追问原文 | 本包出复习页，DeepTutor 建同一批材料的 KB |
+| 想要跨会话记住弱点、到期自动催 | DeepTutor 的记忆与 Partners；台账仍归本包 |
 
-## 三条吸收计划（已在做或该做）
+## 四条吸收计划（已在做或该做）
 
 1. **可追溯**：本包的 `materials.md` 目前只要求「引用具体章节」，应升级为每条要点带材料出处（第几页 / 第几节），改讲义时对照。
 2. **预测先于讲解**：把 LearnHarness 的 predict 步骤插进 `teaching-loop.md` 第 1 步之前，成本极低，效果明确。
 3. **天级计划**：本包的 FSRS 只管概念级间隔，应补一份「考前 N 天」的推进表模板到 `templates.md`。
+4. **「问 AI」接上 KB**：复习页每节/每卡拼好的提示词，目标是能直接落到一门课的 DeepTutor KB 上（带课件出处回答），而不是只能交给通用模型从零讲。数据契约不用动，改的是模板里拼提示词时附加的 KB 名。
+
+## 与 DeepTutor 的配合纪律
+
+两个工具并存时最容易坏的不是功能，是**台账双轨**。五条：
+
+1. **掌握度只记一份**：FSRS 的 D/S 与评级只写 `~/.learn/`。DeepTutor 的 `mastery_path` 门控与它自己的记忆层只当练习强度参考，**不回写、不同步、不做二次统计**。
+2. **出题可借，判卷口径不借**：`deep_question` 生成的题可以用（指定 `--kb` 后带材料依据，比凭空出题好），但对的错的按 `references/quiz-rules.md` 的映射表折成 1–4 级，别拿它自带的评分当掌握度。
+3. **破冰三硬规矩不因换工具而失效**：在 DeepTutor 里讲概念，仍然要求「类比来自他的世界 → 点出失效边界 → 紧跟一次迁移提问」，缺任何一条就换回本包。
+4. **只本地装、不发布**：方法论若装进 DeepTutor 的技能层，只从本地目录安装；**禁止 `deeptutor skill publish`** 到任何 hub——本仓库只保本地版本线。
+5. **provider 口径先确认**：KB 问答会把课程材料发给 DeepTutor 里配置的模型端点。换 provider 前先确认是否与本机一致；私人学习材料不喂给不信任的端点。
 
 ## 一条判断纪律
 
