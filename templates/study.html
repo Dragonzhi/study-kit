@@ -381,14 +381,21 @@ td{color:var(--body)}
 .graph-actions{display:flex;gap:8px;flex-wrap:wrap}
 .graph-actions .btn{font-size:12px;padding:5px 10px}
 .graph-stat{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
-.graph-stage{position:relative;height:min(72vh,760px);margin:14px 0 0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:grab;touch-action:none}
+.graph-stage{position:relative;height:min(72vh,760px);margin:14px 0 0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .graph-stage.dragging{cursor:grabbing}
 .graph-viewport{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
 .graph-edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .graph-edge{fill:none;stroke:var(--line2);stroke-width:1.2;transition:opacity .12s}
 .graph-edge.cross{stroke:var(--brand);stroke-width:1.5;stroke-dasharray:4 3;opacity:.8}
 .graph-edge.labeled{cursor:pointer;pointer-events:stroke}
-.graph-node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;text-align:center;line-height:1.25;color:var(--body);z-index:2;transition:opacity .12s,border-color .12s,background .12s}
+.graph-node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;text-align:center;line-height:1.25;color:var(--body);z-index:2;transition:opacity .12s,border-color .12s,background .12s}
+.graph-node .gn-main{display:inline-flex;align-items:baseline;gap:4px;max-width:100%;min-width:0}
+.graph-node .gn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.graph-node .gn-n{font-size:10px;line-height:1.2;color:var(--faint);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.graph-node.manual{border-style:dashed;border-color:var(--brand-line)}
+.graph-node.selected{outline:2px solid var(--brand);outline-offset:1px}
+.graph-node.editing-label{padding:0 4px}
+.graph-node .gn-input{width:100%;box-sizing:border-box;font:inherit;font-size:inherit;text-align:center;border:0;outline:none;background:transparent;color:var(--ink);user-select:text;-webkit-user-select:text}
 .graph-node.k-root{background:var(--brand);border-color:var(--brand);color:#fff;font-size:14px;font-weight:600}
 .graph-node.k-ch{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink);font-size:13px;font-weight:600}
 .graph-node.k-sec{font-size:12.5px}
@@ -403,6 +410,22 @@ td{color:var(--body)}
 .graph-edge-label{position:absolute;transform:translate(-50%,-50%);padding:1px 7px;border:1px solid var(--brand-line);border-radius:99px;background:#fff;color:var(--brand-ink);font-size:11.5px;font-weight:500;white-space:nowrap;pointer-events:none;z-index:1;transition:opacity .12s}
 .graph-edge-label.dim{opacity:.12}
 .graph-note{font-size:12px;line-height:1.6;color:var(--faint);margin:10px 0 0}
+.graph-editbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0;padding:8px 10px;border:1px dashed var(--brand-line);border-radius:6px;background:var(--brand-soft)}
+.graph-editbar .btn{font-size:12px;padding:4px 9px;background:#fff}
+.graph-editbar .btn[disabled]{opacity:.45;cursor:not-allowed}
+.ge-label{font-size:12.5px;font-weight:600;color:var(--brand-ink);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ge-sep{width:1px;height:16px;background:var(--brand-line)}
+.ge-hint{font-size:11.5px;color:var(--muted);margin-left:auto}
+.graph-shell.editing .graph-node{cursor:text}
+.graph-shell.editing .graph-node.linking{outline:2px dashed var(--brand)}
+.graph-modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(26,31,54,.42)}
+.graph-modal[hidden]{display:none}
+.graph-modal-box{width:min(680px,100%);max-height:82vh;display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.graph-modal-box h3{margin:0;font-size:15px;font-weight:700}
+.gm-hint{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.gm-hint code{font-family:var(--mono);font-size:12px;background:var(--canvas);padding:0 3px;border-radius:3px}
+.graph-modal-box textarea{flex:1;min-height:260px;font:12px/1.5 var(--mono);border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;color:var(--body);background:var(--canvas)}
+.gm-actions{display:flex;gap:8px;justify-content:flex-end}
 .graph-empty{padding:60px 0;text-align:center;font-size:13.5px;color:var(--muted)}
 
 /* ---------- cards ---------- */
@@ -778,6 +801,7 @@ td{color:var(--body)}
   .graph-actions{width:100%}
   .graph-stat{margin-left:0}
   .graph-stage{height:min(62vh,460px);touch-action:auto}
+  .graph-actions #graphEdit,.graph-editbar{display:none}
   .blocks p,.blocks li{font-size:15.5px}
   .table-wrap{border:0;overflow:visible}
   .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:auto}
@@ -901,13 +925,37 @@ td{color:var(--body)}
           <button class="btn" id="graphReset" type="button">重置视图</button>
           <button class="btn" id="graphExpand" type="button">全部展开</button>
           <button class="btn" id="graphCollapse" type="button">全部折叠</button>
+          <button class="btn" id="graphEdit" type="button" aria-pressed="false">编辑</button>
         </div>
         <span class="graph-stat" id="graphStat"></span>
+      </div>
+      <div class="graph-editbar" id="graphEditbar" hidden>
+        <span class="ge-label" id="geLabel">未选中节点</span>
+        <button class="btn" id="geRename" type="button">改名</button>
+        <button class="btn" id="geAdd" type="button">＋子节点</button>
+        <button class="btn" id="geLink" type="button">关联到…</button>
+        <button class="btn" id="geDelete" type="button">删除</button>
+        <span class="ge-sep"></span>
+        <button class="btn" id="geUndo" type="button">撤销</button>
+        <button class="btn" id="geExport" type="button">导出 JSON</button>
+        <button class="btn" id="geClear" type="button">清空草稿</button>
+        <span class="ge-hint" id="geHint"></span>
       </div>
       <div class="graph-stage" id="graphStage">
         <div class="graph-viewport" id="graphViewport"></div>
       </div>
       <p class="graph-note" id="graphNote"></p>
+    </div>
+    <div class="graph-modal" id="graphModal" hidden>
+      <div class="graph-modal-box" role="dialog" aria-modal="true" aria-labelledby="graphModalTitle">
+        <h3 id="graphModalTitle">导出 graph JSON</h3>
+        <p class="gm-hint">把下面这段替换掉 <code>study.data.json</code> 里的 <code>"graph"</code>，再重跑 build，改动就固化了（之后即使清空草稿也在）。</p>
+        <textarea id="graphExportText" readonly spellcheck="false"></textarea>
+        <div class="gm-actions">
+          <button class="btn" id="graphCopyBtn" type="button">复制</button>
+          <button class="btn" id="graphModalClose" type="button">关闭</button>
+        </div>
+      </div>
     </div>
   </section>
   <section class="view" id="view-card" role="tabpanel" aria-labelledby="tab-card" tabindex="-1" hidden>
@@ -3246,109 +3294,245 @@ function graphCollapsedSet(){
 function graphCollapsedSave(set){
   try { localStorage.setItem('study.graph.collapsed.' + (D.course || ''), JSON.stringify(Array.from(set))); } catch(e){}
 }
+function graphExpandedSet(){
+  try {
+    const raw = localStorage.getItem('study.graph.expanded.' + (D.course || ''));
+    const a = raw ? JSON.parse(raw) : null;
+    return new Set(Array.isArray(a) ? a : []);
+  } catch(e){ return new Set(); }
+}
+function graphExpandedSave(set){
+  try { localStorage.setItem('study.graph.expanded.' + (D.course || ''), JSON.stringify(Array.from(set))); } catch(e){}
+}
 function graphCut(s, n){
   s = String(s == null ? '' : s).trim();
   return s.length > n ? s.slice(0, n) + '…' : s;
 }
+
+/* ---- 编辑草稿：页面只写本地，固化靠导出 JSON 贴回 study.data.json ---- */
+function graphDraftKey(){ return 'study.graph.draft.' + (D.course || ''); }
+function graphDraftLoad(){
+  try {
+    const raw = localStorage.getItem(graphDraftKey());
+    const o = raw ? JSON.parse(raw) : null;
+    return (o && typeof o === 'object') ? o : null;
+  } catch(e){ return null; }
+}
+function graphDraftEmpty(){
+  return {labels: {}, added: [], removed: [], links: [], offsets: {}, updatedAt: 0};
+}
+function graphDraft(){
+  const d = graphDraftLoad() || {};
+  const base = graphDraftEmpty();
+  base.labels = (d.labels && typeof d.labels === 'object') ? d.labels : {};
+  base.added = Array.isArray(d.added) ? d.added.filter(function(x){ return x && x.id; }) : [];
+  base.removed = Array.isArray(d.removed) ? d.removed.map(String) : [];
+  base.links = Array.isArray(d.links) ? d.links.filter(function(x){ return x && x.from && x.to; }) : [];
+  base.offsets = (d.offsets && typeof d.offsets === 'object') ? d.offsets : {};
+  base.updatedAt = Number(d.updatedAt) || 0;
+  return base;
+}
+function graphDraftSave(d){
+  d = d || graphDraftEmpty();
+  d.updatedAt = Date.now();
+  try { localStorage.setItem(graphDraftKey(), JSON.stringify(d)); } catch(e){}
+}
+function graphDraftClear(){
+  try { localStorage.removeItem(graphDraftKey()); } catch(e){}
+}
+function graphDraftCount(d){
+  d = d || graphDraft();
+  return Object.keys(d.labels).length + d.added.length + d.removed.length + d.links.length + Object.keys(d.offsets).length;
+}
+
 function graphModel(){
   const g = (D.graph && typeof D.graph === 'object') ? D.graph : {};
-  const wantDepth = g.depth === 3 ? 3 : 2;
+  const draft = graphDraft();
   const collapsed = graphCollapsedSet();
-  const nodes = [], kids = {};
-  nodes.push({id: '__root', label: graphCut(g.root || D.course || '课程', 14), kind: 'root', depth: 0, p: null});
+  const wantCards = g.showCards === true;
+  const byId = {}, order = [];
+  let dup = 0;
+
+  function addNode(n){
+    if(!n || !n.id || byId[n.id]){ dup++; return false; }
+    byId[n.id] = n;
+    order.push(n.id);
+    return true;
+  }
+  addNode({id: '__root', label: g.root || D.course || '课程', kind: 'root', p: null, full: g.root || D.course || '课程'});
+
   CH.forEach(function(c){
-    const secs = c.sections || [];
-    nodes.push({id: c.id, label: graphCut(c.title, 10), kind: 'ch', depth: 1, p: '__root',
-      num: c.num, full: c.title, chId: c.id, hasKids: secs.length > 0});
-    (kids['__root'] = kids['__root'] || []).push(c.id);
-    if(collapsed.has(c.id)) return;
-    secs.forEach(function(s){
-      const cids = s.cardIds || [];
-      nodes.push({id: s.id, label: graphCut(s.title, 11), kind: 'sec', depth: 2, p: c.id,
-        full: s.title, sec: s.id, chId: c.id, hasKids: wantDepth === 3 && cids.length > 0});
-      (kids[c.id] = kids[c.id] || []).push(s.id);
-      if(wantDepth !== 3 || collapsed.has(s.id)) return;
-      cids.forEach(function(cid){
+    addNode({id: c.id, label: c.title, kind: 'ch', p: '__root', num: c.num, chId: c.id, full: c.title});
+    (c.sections || []).forEach(function(s){
+      addNode({id: s.id, label: s.title, kind: 'sec', p: c.id, sec: s.id, chId: c.id, full: s.title});
+      if(!wantCards) return;
+      (s.cardIds || []).forEach(function(cid){
         const k = CARD_BY_ID[cid];
         if(!k) return;
-        const nid = 'card:' + cid;
-        nodes.push({id: nid, label: graphCut(k.q, 10), kind: 'card', depth: 3, p: s.id,
-          full: k.q, card: cid, sec: s.id, chId: c.id});
-        (kids[s.id] = kids[s.id] || []).push(nid);
+        addNode({id: cid, label: k.q, kind: 'card', p: s.id, card: cid, sec: s.id, chId: c.id, full: k.q});
       });
     });
   });
-  const visible = new Set();
-  (function walk(id){
-    if(visible.has(id)) return;
-    visible.add(id);
-    (kids[id] || []).forEach(walk);
-  })('__root');
-  const links = (Array.isArray(g.links) ? g.links : []).filter(function(l){
-    return l && typeof l === 'object' && l.from !== l.to && visible.has(l.from) && visible.has(l.to);
+
+  // 手工节点：数据里写的 + 页面上加的
+  const manual = [].concat(
+    Array.isArray(g.nodes) ? g.nodes : [],
+    draft.added
+  );
+  manual.forEach(function(n){
+    if(!n || !n.id) return;
+    addNode({
+      id: String(n.id),
+      label: String(n.label || n.id),
+      note: n.note ? String(n.note) : '',
+      kind: 'note',
+      p: n.p ? String(n.p) : '__root',
+      sec: n.sec ? String(n.sec) : '',
+      chId: n.chId ? String(n.chId) : '',
+      full: String(n.label || n.id),
+      manual: true
+    });
   });
-  return {nodes: nodes.filter(function(n){ return visible.has(n.id); }), kids: kids, links: links, g: g, depth: wantDepth};
+
+  // 标签覆盖：数据 labels → 页面草稿 labels
+  const labels = Object.assign({}, (g.labels && typeof g.labels === 'object') ? g.labels : {}, draft.labels);
+  Object.keys(labels).forEach(function(id){
+    const n = byId[id];
+    const v = labels[id];
+    if(n && v != null && String(v).trim()) { n.label = String(v); n.full = String(v); }
+  });
+
+  // 父子关系
+  const allKids = {};
+  order.forEach(function(id){
+    if(id === '__root') return;
+    const n = byId[id];
+    const pid = (n.p && byId[n.p] && n.p !== id) ? n.p : '__root';
+    n.p = pid;
+    (allKids[pid] = allKids[pid] || []).push(id);
+  });
+
+  const hidden = new Set([].concat(Array.isArray(g.hide) ? g.hide : [], draft.removed).map(String));
+  const autoDepth = Math.max(2, Math.min(6, Number(g.depth) || 2));
+  const expandedSet = graphExpandedSet();
+  const visible = new Set();
+  const VISIBLE_DEPTH = 8;
+  (function walk(id, depth){
+    const n = byId[id];
+    if(!n) return;
+    n.depth = depth;
+    if(id !== '__root' && hidden.has(id)) return;
+    if(depth > VISIBLE_DEPTH) return;
+    visible.add(id);
+    const kids = allKids[id] || [];
+    n.hasKids = kids.length > 0;
+    if(id === '__root' || !kids.length) { if(kids.length) kids.forEach(function(k){ walk(k, depth + 1); }); return; }
+    let fold;
+    if(collapsed.has(id)) fold = true;
+    else if(expandedSet.has(id)) fold = false;
+    else fold = (depth + 1) > autoDepth;
+    if(fold){ n.folded = true; return; }
+    kids.forEach(function(k){ walk(k, depth + 1); });
+  })('__root', 0);
+
+  const nodes = order.filter(function(id){ return visible.has(id); }).map(function(id){ return byId[id]; });
+  const visibleSet = new Set(nodes.map(function(n){ return n.id; }));
+  const kids = {};
+  nodes.forEach(function(n){
+    const list = (allKids[n.id] || []).filter(function(k){ return visibleSet.has(k); });
+    kids[n.id] = list;
+  });
+
+  const links = [].concat(Array.isArray(g.links) ? g.links : [], draft.links).filter(function(l){
+    return l && typeof l === 'object' && l.from !== l.to && visibleSet.has(String(l.from)) && visibleSet.has(String(l.to));
+  });
+
+  return {
+    nodes: nodes, kids: kids, allKids: allKids, links: links, g: g, draft: draft,
+    dup: dup, hiddenCount: hidden.size,
+    manualCount: nodes.filter(function(n){ return n.manual; }).length,
+    manualTotal: manual.filter(function(n){ return n && n.id && !hidden.has(String(n.id)); }).length
+  };
 }
 function graphMeasure(n){
   const c = mapCtx();
-  const fs = n.kind === 'root' ? 14 : n.kind === 'ch' ? 13 : n.kind === 'sec' ? 12.5 : 12;
+  const deep = (n.depth || 0) >= 4;
+  const fs = n.kind === 'root' ? 14 : n.kind === 'ch' ? 13 : n.kind === 'sec' ? 12.5 : deep ? 11.5 : 12;
   const fw = (n.kind === 'root' || n.kind === 'ch') ? 600 : 400;
   c.font = fw + ' ' + fs + 'px ' + GRAPH_FONT;
   const textW = Math.ceil(c.measureText(n.label).width);
   const extra = n.kind === 'ch' && n.num ? 22 : 0;
-  const minW = n.kind === 'root' ? 116 : n.kind === 'ch' ? 100 : 80;
-  const maxW = n.kind === 'root' ? 210 : n.kind === 'ch' ? 168 : 132;
-  const baseH = n.kind === 'root' ? 40 : n.kind === 'ch' ? 32 : 27;
+  const minW = n.kind === 'root' ? 116 : n.kind === 'ch' ? 100 : deep ? 68 : 80;
+  const maxW = n.kind === 'root' ? 210 : n.kind === 'ch' ? 168 : deep ? 112 : 132;
+  const baseH = n.kind === 'root' ? 40 : n.kind === 'ch' ? 32 : deep ? 25 : 27;
+  n._fs = fs;
   n._w = Math.min(maxW, Math.max(minW, textW + extra + 20));
   const inner = Math.max(40, n._w - extra - 18);
   const lines = Math.max(1, Math.ceil(textW / inner));
   n._h = baseH + (lines - 1) * Math.round(fs * 1.32);
 }
+/* 径向树：角度按叶子数加权，半径按层递推，能装下任意层数 */
 function layoutGraph(model){
   const nodes = model.nodes, byId = {};
-  nodes.forEach(function(n){ byId[n.id] = n; n._kids = model.kids[n.id] || []; graphMeasure(n); n._x = 0; n._y = 0; });
-  const chs = nodes.filter(function(n){ return n.kind === 'ch'; });
-  const N = Math.max(chs.length, 1);
-  const maxSecs = chs.reduce(function(m, c){ return Math.max(m, c._kids.length); }, 1);
-  const R1 = 178;
-  const R2 = Math.max(340, 300 + maxSecs * 16);
-  const R3 = R2 + 190;
-  chs.forEach(function(ch, i){
-    const a = -Math.PI / 2 + i * 2 * Math.PI / N;
-    ch._a = a;
-    ch._x = Math.cos(a) * R1;
-    ch._y = Math.sin(a) * R1;
+  nodes.forEach(function(n){
+    byId[n.id] = n;
+    n._kids = (model.kids[n.id] || []).slice();
+    n._leaf = 0;
+    n._x = 0; n._y = 0;
+    graphMeasure(n);
   });
-  chs.forEach(function(ch){
-    const secs = ch._kids.map(function(id){ return byId[id]; }).filter(Boolean);
-    if(!secs.length) return;
-    const half = secs.length === 1 ? 0 : Math.min((2 * Math.PI / N) * 0.46, secs.length * 0.16);
-    // 相邻节错开半径，密集时不会挤成一条线（奇数位近、偶数位远）
-    const bandA = R2, bandB = R2 + 64;
-    secs.forEach(function(s, j){
-      const a = secs.length === 1 ? ch._a : ch._a - half + (2 * half) * (j / (secs.length - 1));
-      const r = (secs.length > 4 && j % 2 === 1) ? bandB : bandA;
-      s._a = a;
-      s._x = Math.cos(a) * r;
-      s._y = Math.sin(a) * r;
+  (function count(id){
+    const n = byId[id];
+    if(!n) return 0;
+    if(!n._kids.length){ n._leaf = 1; return 1; }
+    let s = 0;
+    n._kids.forEach(function(k){ s += count(k); });
+    n._leaf = s || 1;
+    return n._leaf;
+  })('__root');
+  const root = byId['__root'];
+  if(!root) return {nodes: nodes, byId: byId, width: 10, height: 10, links: model.links};
+  root._a0 = -Math.PI / 2;
+  root._a1 = -Math.PI / 2 + Math.PI * 2;
+  root._a = -Math.PI / 2;
+  (function assign(id){
+    const n = byId[id];
+    if(!n || !n._kids.length) return;
+    const span = n._a1 - n._a0;
+    let cur = n._a0;
+    n._kids.forEach(function(kid){
+      const kn = byId[kid];
+      const w = (n._leaf && kn._leaf) ? (kn._leaf / n._leaf) * span : span / n._kids.length;
+      kn._a0 = cur;
+      kn._a1 = cur + w;
+      kn._a = (kn._a0 + kn._a1) / 2;
+      cur += w;
+      assign(kid);
     });
-    secs.forEach(function(s){
-      const cs = s._kids.map(function(id){ return byId[id]; }).filter(Boolean);
-      if(!cs.length) return;
-      const half2 = cs.length === 1 ? 0 : Math.min(0.17, cs.length * 0.05);
-      const r0 = Math.sqrt(s._x * s._x + s._y * s._y) + 96;
-      cs.forEach(function(k, j){
-        const a = cs.length === 1 ? s._a : s._a - half2 + (2 * half2) * (j / (cs.length - 1));
-        k._a = a;
-        k._x = Math.cos(a) * r0;
-        k._y = Math.sin(a) * r0;
-      });
-    });
+  })('__root');
+  let maxDepth = 0;
+  nodes.forEach(function(n){ maxDepth = Math.max(maxDepth, n.depth || 0); });
+  const layerW = {};
+  nodes.forEach(function(n){ if(n.depth) layerW[n.depth] = Math.max(layerW[n.depth] || 0, n._w); });
+  const leafTotal = Math.max(root._leaf, 1);
+  const minGap = (Math.PI * 2) / leafTotal;
+  const R = {0: 0};
+  for(let d = 1; d <= maxDepth; d++){
+    const prev = R[d - 1] || 0;
+    const stepGap = Math.max(96, (layerW[d] || 110) * 0.42 + 58);
+    const density = d >= 2 ? ((layerW[d] || 110) * 0.5 + 10) / Math.max(minGap, 0.02) : 0;
+    R[d] = Math.max(prev + stepGap, density);
+  }
+  nodes.forEach(function(n){
+    if(!n.depth){ n._x = 0; n._y = 0; n._a = 0; return; }
+    const rad = R[n.depth] || 0;
+    n._x = Math.cos(n._a) * rad;
+    n._y = Math.sin(n._a) * rad;
   });
-  // 半径错开还不够：再按矩形碰撞把同环上挤住的节点推开，保住"大致径向"的观感
+  // 角度分配后仍可能贴在一起，做几轮矩形分离兜底
   (function relax(){
-    const loose = nodes.filter(function(n){ return n.kind === 'sec' || n.kind === 'card'; });
-    for(let pass = 0; pass < 5; pass++){
+    const loose = nodes.filter(function(n){ return n.depth > 0; });
+    for(let pass = 0; pass < 4; pass++){
       for(let i = 0; i < loose.length; i++){
         for(let j = i + 1; j < loose.length; j++){
           const a = loose[i], b = loose[j];
@@ -3369,12 +3553,20 @@ function layoutGraph(model){
       }
     }
   })();
+  const offs = (model.draft && model.draft.offsets) || {};
+  nodes.forEach(function(n){
+    const o = offs[n.id];
+    if(Array.isArray(o) && o.length === 2){
+      n._x += Number(o[0]) || 0;
+      n._y += Number(o[1]) || 0;
+    }
+  });
   let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
   nodes.forEach(function(n){
     minX = Math.min(minX, n._x - n._w / 2); maxX = Math.max(maxX, n._x + n._w / 2);
     minY = Math.min(minY, n._y - n._h / 2); maxY = Math.max(maxY, n._y + n._h / 2);
   });
-  const pad = 28;
+  const pad = 30;
   nodes.forEach(function(n){
     n._x = n._x - minX + pad;
     n._y = n._y - minY + pad;
@@ -3425,20 +3617,27 @@ function renderGraph(keepView){
   });
   let html = '<svg class="graph-edges" width="' + Math.ceil(L.width) + '" height="' + Math.ceil(L.height) + '" aria-hidden="true">' + parts.join('') + '</svg>';
   L.nodes.forEach(function(n){
-    const closer = n.kind === 'ch' && collapsed.has(n.id);
-    html += '<div class="graph-node k-' + n.kind + (closer ? ' toggled' : '') + '" role="button" tabindex="0"' +
+    const cls = 'graph-node k-' + n.kind + ' d' + (n.depth || 0) + (n.folded ? ' toggled' : '') + (n.manual ? ' manual' : '');
+    html += '<div class="' + cls + '" role="button" tabindex="0"' +
       ' data-id="' + esc(n.id) + '" data-kind="' + n.kind + '" data-label="' + esc(n.full || n.label) + '"' +
-      ' style="left:' + r1(n._x) + 'px;top:' + r1(n._y) + 'px;width:' + n._w + 'px;height:' + n._h + 'px"' +
-      ' title="' + esc(n.full || n.label) + '">' +
-      (n.kind === 'ch' && n.num ? '<span class="gn-ko">' + pad2(n.num) + '</span>' : '') + esc(n.label) + '</div>';
+      ' style="left:' + r1(n._x) + 'px;top:' + r1(n._y) + 'px;width:' + n._w + 'px;height:' + n._h + 'px;font-size:' + (n._fs || 12) + 'px"' +
+      ' title="' + esc(n.full || n.label) + (n.note ? ' · ' + esc(n.note) : '') + '">' +
+      '<span class="gn-main">' +
+      (n.kind === 'ch' && n.num ? '<span class="gn-ko">' + pad2(n.num) + '</span>' : '') +
+      '<span class="gn-t">' + esc(graphCut(n.label, n.depth >= 4 ? 10 : 12)) + '</span></span>' +
+      (n.note ? '<span class="gn-n">' + esc(graphCut(n.note, 14)) + '</span>' : '') + '</div>';
   });
   host.innerHTML = html + labelParts.join('');
   GRAPH_HOVER = null;
   const stat = $('#graphStat');
-  if(stat) stat.textContent = L.nodes.length + ' 个节点 · ' + L.links.length + ' 条关联';
+  if(stat){
+    stat.textContent = L.nodes.length + ' 个节点 · ' + L.links.length + ' 条关联' +
+      (model.manualTotal ? ' · ' + model.manualTotal + ' 个手工节点' : '') +
+      (model.hiddenCount ? ' · ' + model.hiddenCount + ' 个已隐藏' : '');
+  }
   const note = $('#graphNote');
   if(note){
-    note.textContent = '拖拽平移、滚轮缩放；点章名折叠或展开，点小节进讲义。' +
+    note.textContent = '拖拽平移、滚轮缩放；点带小圆点的节点折叠或展开，点小节进讲义；双击空白处重置视图。' +
       (L.links.length ? '' : '当前没有跨章关联——在 study.data.json 的 graph.links 里补 {from,to,label} 就会出现弧线。');
   }
   if(keepView && GRAPH_VIEW.ready) applyGraphView();
@@ -3518,10 +3717,21 @@ function graphSearch(q){
   if(first) graphCenterOn(first.getAttribute('data-id'));
 }
 function toggleGraphCollapse(chId){
-  const set = graphCollapsedSet();
-  if(set.has(chId)) set.delete(chId);
-  else set.add(chId);
-  graphCollapsedSave(set);
+  graphCollapsedToggle(chId);
+}
+function graphCollapsedToggle(id){
+  if(!id) return;
+  const col = graphCollapsedSet(), exp = graphExpandedSet();
+  const n = GRAPH_STATE && GRAPH_STATE.byId[id];
+  if(n && n.folded){
+    col.delete(id);
+    exp.add(id);
+  } else {
+    exp.delete(id);
+    col.add(id);
+  }
+  graphCollapsedSave(col);
+  graphExpandedSave(exp);
   renderGraph(true);
 }
 function bindGraph(){
@@ -3539,12 +3749,38 @@ function bindGraph(){
     if(!el) return;
     const kind = el.getAttribute('data-kind');
     const id = el.getAttribute('data-id');
-    if(kind === 'ch'){ toggleGraphCollapse(id); return; }
-    if(kind === 'root'){ fitGraph(); return; }
+    if(GRAPH_EDIT.on){
+      if(GRAPH_EDIT.linkFrom){
+        graphCompleteLink(id);
+        return;
+      }
+      graphSelect(id);
+      return;
+    }
     const n = GRAPH_STATE && GRAPH_STATE.byId[id];
+    if(kind === 'root'){ fitGraph(); return; }
+    if(n && n.hasKids){
+      graphCollapsedToggle(id);
+      return;
+    }
     if(n && n.sec) navigate('#/doc/' + n.chId + '/' + n.sec);
   });
+  stage.addEventListener('dblclick', function(e){
+    const nodeEl = e.target.closest ? e.target.closest('.graph-node') : null;
+    if(!nodeEl){ if(!GRAPH_EDIT.on) fitGraph(); return; }
+    if(!GRAPH_EDIT.on) return;
+    e.preventDefault();
+    graphStartRename(nodeEl.getAttribute('data-id'));
+  });
   stage.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if(GRAPH_EDIT.linkFrom){ GRAPH_EDIT.linkFrom = null; syncEditbar(); renderGraph(true); return; }
+      if(GRAPH_EDIT.sel){ graphSelect(null); return; }
+    }
+    if(e.key === 'Delete' && GRAPH_EDIT.on && GRAPH_EDIT.sel && document.activeElement && document.activeElement.closest('.graph-node')){
+      graphDeleteSelected();
+      return;
+    }
     if(e.key !== 'Enter' && e.key !== ' ') return;
     const el = e.target.closest ? e.target.closest('.graph-node') : null;
     if(!el) return;
@@ -3552,12 +3788,23 @@ function bindGraph(){
     el.click();
   });
   stage.addEventListener('pointerdown', function(e){
-    if(e.target.closest && e.target.closest('.graph-node')) return;
+    const nodeEl = e.target.closest ? e.target.closest('.graph-node') : null;
+    if(nodeEl){
+      if(GRAPH_EDIT.on && !e.target.classList.contains('gn-input')){
+        graphBeginNodeDrag(e, nodeEl);
+        if(stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      }
+      return;
+    }
+    if(e.target.closest && e.target.closest('.graph-edge-label')) return;
+    e.preventDefault();
     GRAPH_DRAG = {sx: e.clientX, sy: e.clientY, ox: GRAPH_VIEW.x, oy: GRAPH_VIEW.y, moved: false};
     stage.classList.add('dragging');
     if(stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', function(e){
+    if(GRAPH_NDRAG){ graphMoveNodeDrag(e); return; }
     if(!GRAPH_DRAG) return;
     const dx = e.clientX - GRAPH_DRAG.sx, dy = e.clientY - GRAPH_DRAG.sy;
     if(Math.abs(dx) + Math.abs(dy) > 3) GRAPH_DRAG.moved = true;
@@ -3566,6 +3813,7 @@ function bindGraph(){
     applyGraphView();
   });
   function endDrag(){
+    if(GRAPH_NDRAG){ graphEndNodeDrag(); return; }
     if(!GRAPH_DRAG) return;
     if(GRAPH_DRAG.moved) GRAPH_SUPPRESS_CLICK = true;
     GRAPH_DRAG = null;
@@ -3596,13 +3844,28 @@ function bindGraphTools(){
   const ex = $('#graphExpand');
   if(ex && !ex.getAttribute('data-bound')){
     ex.setAttribute('data-bound', '1');
-    ex.addEventListener('click', function(){ graphCollapsedSave(new Set()); renderGraph(true); });
+    ex.addEventListener('click', function(){
+      const model = graphModel();
+      const exp = new Set();
+      model.nodes.forEach(function(n){
+        if((model.allKids[n.id] || []).length) exp.add(n.id);
+      });
+      graphExpandedSave(exp);
+      graphCollapsedSave(new Set());
+      renderGraph(true);
+    });
   }
   const co = $('#graphCollapse');
   if(co && !co.getAttribute('data-bound')){
     co.setAttribute('data-bound', '1');
     co.addEventListener('click', function(){
-      graphCollapsedSave(new Set(CH.map(function(c){ return c.id; })));
+      const model = graphModel();
+      const col = new Set();
+      model.nodes.forEach(function(n){
+        if(n.kind !== 'root' && (model.allKids[n.id] || []).length) col.add(n.id);
+      });
+      graphCollapsedSave(col);
+      graphExpandedSave(new Set());
       renderGraph(true);
     });
   }
@@ -3617,6 +3880,302 @@ function bindGraphTools(){
       if(first) graphCenterOn(first.getAttribute('data-id'));
     });
   }
+  const edit = $('#graphEdit');
+  if(edit && !edit.getAttribute('data-bound')){
+    edit.setAttribute('data-bound', '1');
+    edit.addEventListener('click', graphEditToggle);
+  }
+  const bind = function(id, fn){
+    const el = $('#' + id);
+    if(!el || el.getAttribute('data-bound')) return;
+    el.setAttribute('data-bound', '1');
+    el.addEventListener('click', fn);
+  };
+  bind('geRename', function(){ if(GRAPH_EDIT.sel) graphStartRename(GRAPH_EDIT.sel); });
+  bind('geAdd', graphAddChild);
+  bind('geLink', graphStartLink);
+  bind('geDelete', graphDeleteSelected);
+  bind('geUndo', graphUndo);
+  bind('geExport', graphExport);
+  bind('geClear', graphClearDraft);
+  bind('graphModalClose', function(){ $('#graphModal').hidden = true; });
+  bind('graphCopyBtn', function(){
+    const ta = $('#graphExportText');
+    if(!ta) return;
+    copyText(ta.value, $('#graphCopyBtn'));
+  });
+  const modal = $('#graphModal');
+  if(modal && !modal.getAttribute('data-bound')){
+    modal.setAttribute('data-bound', '1');
+    modal.addEventListener('click', function(e){
+      if(e.target === modal) modal.hidden = true;
+    });
+  }
+}
+
+/* ---------------- 导图编辑（草稿只写本地，固化靠导出 JSON） ---------------- */
+let GRAPH_EDIT = {on: false, sel: null, linkFrom: null, history: []};
+let GRAPH_NDRAG = null;
+
+function graphDerivedIds(){
+  const s = new Set();
+  CH.forEach(function(c){
+    s.add(c.id);
+    (c.sections || []).forEach(function(x){
+      s.add(x.id);
+      (x.cardIds || []).forEach(function(k){ s.add(k); });
+    });
+  });
+  return s;
+}
+function graphNodeIsFromData(id){
+  const g = (D.graph && typeof D.graph === 'object') ? D.graph : {};
+  return (Array.isArray(g.nodes) ? g.nodes : []).some(function(n){ return n && String(n.id) === String(id); });
+}
+function graphNodeEl(id){
+  const vp = $('#graphViewport');
+  if(!vp) return null;
+  const list = vp.querySelectorAll('.graph-node');
+  for(let i = 0; i < list.length; i++){
+    if(list[i].getAttribute('data-id') === String(id)) return list[i];
+  }
+  return null;
+}
+function graphEditPush(){
+  GRAPH_EDIT.history.push(JSON.stringify(graphDraft()));
+  if(GRAPH_EDIT.history.length > 20) GRAPH_EDIT.history.shift();
+  const u = $('#geUndo');
+  if(u) u.disabled = false;
+}
+function graphEditToggle(){
+  GRAPH_EDIT.on = !GRAPH_EDIT.on;
+  if(!GRAPH_EDIT.on){ GRAPH_EDIT.sel = null; GRAPH_EDIT.linkFrom = null; }
+  const shell = $('.graph-shell');
+  if(shell) shell.classList.toggle('editing', GRAPH_EDIT.on);
+  const btn = $('#graphEdit');
+  if(btn) btn.setAttribute('aria-pressed', GRAPH_EDIT.on ? 'true' : 'false');
+  const bar = $('#graphEditbar');
+  if(bar) bar.hidden = !GRAPH_EDIT.on;
+  syncEditbar();
+}
+function syncEditbar(){
+  const sel = GRAPH_EDIT.sel;
+  const n = (sel && GRAPH_STATE && GRAPH_STATE.byId[sel]) || null;
+  const lab = $('#geLabel');
+  if(lab) lab.textContent = n ? (n.kind === 'root' ? '根节点（不可删）' : (n.label || sel)) : '未选中节点';
+  const has = !!n && sel !== '__root';
+  ['geRename', 'geAdd', 'geLink', 'geDelete'].forEach(function(id){
+    const b = $('#' + id);
+    if(b) b.disabled = !has;
+  });
+  const hint = $('#geHint');
+  if(hint){
+    if(GRAPH_EDIT.linkFrom) hint.textContent = '点另一个节点完成关联（Esc 取消）';
+    else if(!n) hint.textContent = '点节点选中，双击改标签';
+    else hint.textContent = '拖节点可微调位置';
+  }
+  const u = $('#geUndo');
+  if(u) u.disabled = !GRAPH_EDIT.history.length;
+}
+function graphSelect(id){
+  GRAPH_EDIT.sel = id || null;
+  const vp = $('#graphViewport');
+  if(vp){
+    Array.prototype.forEach.call(vp.querySelectorAll('.graph-node'), function(el){
+      const elId = el.getAttribute('data-id');
+      el.classList.toggle('selected', elId === GRAPH_EDIT.sel);
+      el.classList.toggle('linking', !!GRAPH_EDIT.linkFrom && elId !== GRAPH_EDIT.linkFrom);
+    });
+  }
+  syncEditbar();
+}
+function graphStartRename(id){
+  const el = graphNodeEl(id);
+  const n = GRAPH_STATE && GRAPH_STATE.byId[id];
+  if(!el || !n) return;
+  if(el.querySelector('.gn-input')) return;
+  el.classList.add('editing-label');
+  el.innerHTML = '<input class="gn-input" type="text" maxlength="24" value="' + esc(n.label || '') + '" aria-label="节点标签">';
+  const input = el.querySelector('.gn-input');
+  if(!input) return;
+  let done = false;
+  function finish(ok){
+    if(done) return;
+    done = true;
+    const val = input.value.trim();
+    el.classList.remove('editing-label');
+    if(ok && val && val !== n.label) graphCommitRename(id, val);
+    else renderGraph(true);
+  }
+  input.focus();
+  input.select();
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); finish(true); }
+    else if(e.key === 'Escape'){ e.preventDefault(); finish(false); }
+  });
+  input.addEventListener('blur', function(){ finish(true); });
+  ['click', 'dblclick', 'pointerdown'].forEach(function(ev){
+    input.addEventListener(ev, function(e){ e.stopPropagation(); });
+  });
+}
+function graphCommitRename(id, val){
+  graphEditPush();
+  const d = graphDraft();
+  const hit = d.added.filter(function(a){ return String(a.id) === String(id); })[0];
+  if(hit) hit.label = val;
+  else d.labels[id] = val;
+  graphDraftSave(d);
+  renderGraph(true);
+  graphSelect(id);
+}
+function graphAddChild(){
+  const parent = GRAPH_EDIT.sel || '__root';
+  graphEditPush();
+  const d = graphDraft();
+  let nid = 'u-' + Math.random().toString(36).slice(2, 7);
+  let guard = 0;
+  while(graphNodeIsFromData(nid) || (GRAPH_STATE && GRAPH_STATE.byId[nid]) || d.added.some(function(a){ return String(a.id) === nid; })){
+    nid = 'u-' + Math.random().toString(36).slice(2, 7);
+    if(++guard > 20) break;
+  }
+  d.added.push({id: nid, p: parent, label: '新节点', note: ''});
+  graphDraftSave(d);
+  const set = graphCollapsedSet();
+  if(set.has(parent)){ set.delete(parent); graphCollapsedSave(set); }
+  const exp = graphExpandedSet();
+  exp.add(parent);
+  graphExpandedSave(exp);
+  renderGraph(true);
+  graphSelect(nid);
+  graphStartRename(nid);
+}
+function graphDeleteSelected(){
+  const id = GRAPH_EDIT.sel;
+  if(!id || id === '__root') return;
+  const ok = window.confirm('删除这个节点（连同它下面的子节点）？');
+  if(!ok) return;
+  graphEditPush();
+  const d = graphDraft();
+  const derived = graphDerivedIds();
+  const L = GRAPH_STATE;
+  const kill = new Set();
+  (function walk(x){
+    if(kill.has(x)) return;
+    kill.add(x);
+    const kids = (L && L.allKids && L.allKids[x]) || [];
+    kids.forEach(walk);
+  })(id);
+  kill.forEach(function(x){
+    if(x === '__root') return;
+    if(derived.has(String(x)) || graphNodeIsFromData(x) || (d.removed || []).indexOf(String(x)) >= 0){
+      d.removed.push(String(x));
+    }
+    d.added = d.added.filter(function(a){ return String(a.id) !== String(x); });
+    delete d.labels[x];
+    delete d.offsets[x];
+  });
+  d.removed = Array.from(new Set(d.removed));
+  d.links = d.links.filter(function(l){
+    return kill.indexOf(String(l.from)) < 0 && kill.indexOf(String(l.to)) < 0;
+  });
+  graphDraftSave(d);
+  graphSelect(null);
+  renderGraph(true);
+}
+function graphStartLink(){
+  if(!GRAPH_EDIT.sel) return;
+  GRAPH_EDIT.linkFrom = GRAPH_EDIT.sel;
+  graphSelect(GRAPH_EDIT.sel);
+}
+function graphCompleteLink(toId){
+  const from = GRAPH_EDIT.linkFrom;
+  GRAPH_EDIT.linkFrom = null;
+  if(!from || from === toId || toId === '__root' || from === '__root'){ syncEditbar(); renderGraph(true); return; }
+  const label = window.prompt('这条关联叫什么？建议 ≤ 8 字', '');
+  if(label === null){ syncEditbar(); renderGraph(true); return; }
+  graphEditPush();
+  const d = graphDraft();
+  d.links.push({from: from, to: toId, label: (label || '').trim().slice(0, 12)});
+  graphDraftSave(d);
+  renderGraph(true);
+  graphSelect(from);
+}
+function graphUndo(){
+  const prev = GRAPH_EDIT.history.pop();
+  if(!prev) return;
+  try { graphDraftSave(JSON.parse(prev)); } catch(e){}
+  syncEditbar();
+  renderGraph(true);
+}
+function graphClearDraft(){
+  const cnt = graphDraftCount();
+  if(!cnt){ window.alert('当前没有未固化的草稿。'); return; }
+  if(!window.confirm('清空 ' + cnt + ' 处本地编辑草稿？已导出并写回数据文件的内容不受影响。')) return;
+  graphEditPush();
+  graphDraftClear();
+  GRAPH_EDIT.sel = null;
+  GRAPH_EDIT.linkFrom = null;
+  renderGraph(true);
+}
+function graphExport(){
+  const d = graphDraft();
+  const g = (D.graph && typeof D.graph === 'object') ? D.graph : {};
+  const removed = new Set(d.removed);
+  const nodes = [].concat(Array.isArray(g.nodes) ? g.nodes : [], d.added)
+    .filter(function(n){ return n && n.id && !removed.has(String(n.id)); });
+  const links = [].concat(Array.isArray(g.links) ? g.links : [], d.links)
+    .filter(function(l){ return l && l.from && l.to && !removed.has(String(l.from)) && !removed.has(String(l.to)); });
+  const labels = Object.assign({}, (g.labels && typeof g.labels === 'object') ? g.labels : {}, d.labels);
+  const derived = graphDerivedIds();
+  const hide = Array.from(new Set([].concat(
+    Array.isArray(g.hide) ? g.hide : [],
+    d.removed.filter(function(id){ return derived.has(String(id)); })
+  )));
+  const out = {root: g.root || D.course || '课程'};
+  if(g.caption) out.caption = g.caption;
+  out.depth = g.depth || 3;
+  if(g.showCards) out.showCards = true;
+  if(nodes.length) out.nodes = nodes;
+  if(links.length) out.links = links;
+  if(Object.keys(labels).length) out.labels = labels;
+  if(hide.length) out.hide = hide;
+  const ta = $('#graphExportText');
+  if(ta) ta.value = JSON.stringify(out, null, 2);
+  const modal = $('#graphModal');
+  if(modal) modal.hidden = false;
+  syncEditbar();
+}
+function graphBeginNodeDrag(e, el){
+  const id = el.getAttribute('data-id');
+  const n = GRAPH_STATE && GRAPH_STATE.byId[id];
+  if(!n) return;
+  GRAPH_NDRAG = {id: id, el: el, sx: e.clientX, sy: e.clientY, ox: n._x, oy: n._y, dx: 0, dy: 0, moved: false};
+  el.style.zIndex = 6;
+}
+function graphMoveNodeDrag(e){
+  if(!GRAPH_NDRAG) return;
+  const s = GRAPH_VIEW.scale || 1;
+  const dx = (e.clientX - GRAPH_NDRAG.sx) / s;
+  const dy = (e.clientY - GRAPH_NDRAG.sy) / s;
+  if(Math.abs(dx) + Math.abs(dy) > 2) GRAPH_NDRAG.moved = true;
+  GRAPH_NDRAG.dx = dx;
+  GRAPH_NDRAG.dy = dy;
+  GRAPH_NDRAG.el.style.left = (GRAPH_NDRAG.ox + dx) + 'px';
+  GRAPH_NDRAG.el.style.top = (GRAPH_NDRAG.oy + dy) + 'px';
+}
+function graphEndNodeDrag(){
+  if(!GRAPH_NDRAG) return;
+  const g = GRAPH_NDRAG;
+  GRAPH_NDRAG = null;
+  g.el.style.zIndex = '';
+  if(!g.moved) return;
+  graphEditPush();
+  const d = graphDraft();
+  const cur = Array.isArray(d.offsets[g.id]) ? d.offsets[g.id] : [0, 0];
+  d.offsets[g.id] = [Math.round((Number(cur[0]) || 0) + g.dx), Math.round((Number(cur[1]) || 0) + g.dy)];
+  graphDraftSave(d);
+  GRAPH_SUPPRESS_CLICK = true;
+  renderGraph(true);
 }
 
 /* ---------------- cards ---------------- */

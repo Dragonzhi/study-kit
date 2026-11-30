@@ -25,6 +25,20 @@
   "graph": {
     "root": "样例课程",
     "caption": "演示用知识图：中心是课程，外圈是章与节，虚线是跨章关联。",
+    "nodes": [
+      {
+        "id": "demo-step",
+        "p": "ch1-2",
+        "label": "第一步",
+        "note": "样例手工节点"
+      },
+      {
+        "id": "demo-deep",
+        "p": "demo-step",
+        "label": "更细一层",
+        "note": "演示多层"
+      }
+    ],
     "links": [
       {
         "from": "ch1-2",

@@ -909,7 +909,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
         if not c.get("chId"):
             warnings.append(f"{cp} 未指定 chId，讲义里不会出现这条口径提醒")
 
-    # 知识图（可选）：节点从章节自动派生，这里只校验人工关联与配置
+    # 知识图（可选）：派生节点 + 手工节点，这里校验两边的契约与关联
     graph = data.get("graph")
     if graph is not None:
         if not _obj(graph):
@@ -917,24 +917,109 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
         else:
             if graph.get("root") is not None and not _text(graph.get("root")):
                 errors.append("graph.root 不能为空字符串")
-            if graph.get("depth") is not None and graph.get("depth") not in (2, 3):
-                errors.append("graph.depth 只能是 2（章+节）或 3（含卡片）")
+            if graph.get("depth") is not None:
+                dep = graph.get("depth")
+                if not isinstance(dep, int) or isinstance(dep, bool) or not (2 <= dep <= 6):
+                    errors.append("graph.depth 只能是 2–6 的整数（默认展开层数）")
+            if graph.get("showCards") is not None and not isinstance(graph.get("showCards"), bool):
+                errors.append("graph.showCards 必须是布尔值")
             if graph.get("caption") is not None and len(str(graph.get("caption"))) > 60:
                 warnings.append("graph.caption 偏长，图注建议一句话")
+
+            derived = set(seen_ch)
+            for c in chapters:
+                if not _obj(c):
+                    continue
+                for s in c.get("sections") or []:
+                    if _obj(s) and _text(s.get("id")):
+                        derived.add(s["id"])
+                        for kid in s.get("cardIds") or []:
+                            derived.add(kid)
+
+            manual_nodes = graph.get("nodes")
+            manual_ids = set()
+            if manual_nodes is not None:
+                if not isinstance(manual_nodes, list):
+                    errors.append("graph.nodes 必须是数组")
+                else:
+                    for ni, n in enumerate(manual_nodes):
+                        np_ = f"graph.nodes[{ni}]"
+                        if not _obj(n):
+                            errors.append(f"{np_} 必须是对象")
+                            continue
+                        nid = n.get("id")
+                        if not _text(nid):
+                            errors.append(f"{np_}.id 不能为空")
+                            continue
+                        if str(nid).startswith("__"):
+                            errors.append(f"{np_}.id 不能用 __ 开头（保留给根节点）")
+                        elif nid in derived:
+                            errors.append(f"{np_}.id 与自动派生的章/节/卡重名：{nid}")
+                        elif nid in manual_ids:
+                            errors.append(f"{np_}.id 重复：{nid}")
+                        else:
+                            manual_ids.add(str(nid))
+                        if not _text(n.get("label")):
+                            errors.append(f"{np_}.label 不能为空")
+                        elif len(n["label"]) > 16:
+                            warnings.append(f"{np_}.label 偏长（{n['label']}），节点建议 ≤ 8 字")
+                        if _text(n.get("note")) and len(n["note"]) > 16:
+                            warnings.append(f"{np_}.note 偏长（{n['note']}），副标题建议 ≤ 12 字")
+                        if n.get("sec") and n["sec"] not in sec_map:
+                            errors.append(f"{np_}.sec 指向不存在的小节：{n['sec']}")
+
+                    all_ids = derived | manual_ids
+                    parents = {}
+                    for ni, n in enumerate(manual_nodes):
+                        if not _obj(n) or not _text(n.get("id")):
+                            continue
+                        nid = str(n["id"])
+                        pid = n.get("p")
+                        if pid is None or pid == "":
+                            pid = "__root"
+                        if pid != "__root" and pid not in all_ids:
+                            errors.append(f"graph.nodes[{ni}].p 指向不存在的节点：{pid}")
+                        parents[nid] = str(pid)
+
+                    for nid in parents:
+                        seen, cur, depth = set(), nid, 1
+                        while cur in parents:
+                            if cur in seen:
+                                errors.append(f"graph.nodes[{nid}] 的父指针成环")
+                                break
+                            seen.add(cur)
+                            cur = parents[cur]
+                            depth += 1
+                            if depth > 9:
+                                errors.append(f"graph.nodes[{nid}] 层级过深（>9）")
+                                break
+
+            labels = graph.get("labels")
+            if labels is not None:
+                if not _obj(labels):
+                    errors.append("graph.labels 必须是对象")
+                else:
+                    for key in labels:
+                        if key not in (derived | manual_ids):
+                            errors.append(f"graph.labels.{key} 不是已知节点（章/节/卡/手工节点）")
+
+            hide = graph.get("hide")
+            if hide is not None:
+                if not isinstance(hide, list):
+                    errors.append("graph.hide 必须是数组")
+                else:
+                    for hid in hide:
+                        if str(hid) not in (derived | manual_ids):
+                            errors.append(f"graph.hide 里的 {hid} 不是已知节点")
+                        if str(hid) in seen_ch:
+                            warnings.append(f"graph.hide 里藏了整个第 {hid} 章")
+
             links = graph.get("links")
             if links is not None:
                 if not isinstance(links, list):
                     errors.append("graph.links 必须是数组")
                 else:
-                    known = set(seen_ch)
-                    for c in chapters:
-                        if not _obj(c):
-                            continue
-                        for s in c.get("sections") or []:
-                            if _obj(s) and _text(s.get("id")):
-                                known.add(s["id"])
-                                for kid in s.get("cardIds") or []:
-                                    known.add(kid)
+                    known = derived | manual_ids
                     seen_pairs = set()
                     for li, l in enumerate(links):
                         lp = f"graph.links[{li}]"
@@ -946,7 +1031,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                             if not _text(v):
                                 errors.append(f"{lp}.{key} 不能为空")
                             elif v not in known:
-                                errors.append(f"{lp}.{key} 指向不存在的章/节/卡：{v}")
+                                errors.append(f"{lp}.{key} 指向不存在的章/节/卡/手工节点：{v}")
                         a, b = l.get("from"), l.get("to")
                         if _text(a) and _text(b):
                             if a == b:
