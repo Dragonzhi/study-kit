@@ -12,7 +12,7 @@
 | `references/` | 每条路的细节规范 | 与 SKILL.md 的硬规则保持一致 |
 | `scripts/check.py` | schema 1/2 校验 | 改校验规则先补样例，再改实现 |
 | `scripts/build.py` | 注入数据，产出单文件 HTML | 保持 `__STUDY_DATA__` / `__STUDY_TITLE__` 契约 |
-| `templates/study.html` | 四视图页面模板（v3，含 sprite） | 改视觉先看 `references/design.md` |
+| `templates/study.html` | 五视图页面模板（v3，含 sprite） | 改视觉先看 `references/design.md` |
 | `templates/icons.json` | UI 图标清单（Lucide） | 改完跑 `scripts/icons.py --update` |
 | `scripts/icons.py` | 生成/校验图标 sprite | 不要手改 `<!-- icons:start/end -->` |
 | `examples/sample.data.json` | 最小可运行样例 | 改 schema 必须让它继续 0 error |
@@ -53,4 +53,4 @@
 ## 四、分发
 
 - 整个目录可直接拷到 `~/.claude/skills/study-kit` 或 `~/.hanako/skills/study-kit`；`.git` 可留可删。
-- 发版前确认：样例 0 error、模板能构建、README/SKILL.md 的视图描述是 v3 四视图。
+- 发版前确认：样例 0 error、模板能构建、README/SKILL.md 的视图描述是 v3 五视图。
