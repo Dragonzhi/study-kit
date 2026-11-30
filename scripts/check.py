@@ -909,6 +909,55 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
         if not c.get("chId"):
             warnings.append(f"{cp} 未指定 chId，讲义里不会出现这条口径提醒")
 
+    # 知识图（可选）：节点从章节自动派生，这里只校验人工关联与配置
+    graph = data.get("graph")
+    if graph is not None:
+        if not _obj(graph):
+            errors.append("graph 必须是对象")
+        else:
+            if graph.get("root") is not None and not _text(graph.get("root")):
+                errors.append("graph.root 不能为空字符串")
+            if graph.get("depth") is not None and graph.get("depth") not in (2, 3):
+                errors.append("graph.depth 只能是 2（章+节）或 3（含卡片）")
+            if graph.get("caption") is not None and len(str(graph.get("caption"))) > 60:
+                warnings.append("graph.caption 偏长，图注建议一句话")
+            links = graph.get("links")
+            if links is not None:
+                if not isinstance(links, list):
+                    errors.append("graph.links 必须是数组")
+                else:
+                    known = set(seen_ch)
+                    for c in chapters:
+                        if not _obj(c):
+                            continue
+                        for s in c.get("sections") or []:
+                            if _obj(s) and _text(s.get("id")):
+                                known.add(s["id"])
+                                for kid in s.get("cardIds") or []:
+                                    known.add(kid)
+                    seen_pairs = set()
+                    for li, l in enumerate(links):
+                        lp = f"graph.links[{li}]"
+                        if not _obj(l):
+                            errors.append(f"{lp} 必须是对象")
+                            continue
+                        for key in ("from", "to"):
+                            v = l.get(key)
+                            if not _text(v):
+                                errors.append(f"{lp}.{key} 不能为空")
+                            elif v not in known:
+                                errors.append(f"{lp}.{key} 指向不存在的章/节/卡：{v}")
+                        a, b = l.get("from"), l.get("to")
+                        if _text(a) and _text(b):
+                            if a == b:
+                                errors.append(f"{lp} 两端相同，不能自连")
+                            pair = tuple(sorted([str(a), str(b)]))
+                            if pair in seen_pairs:
+                                warnings.append(f"{lp} 与前面的关联重复：{a} ↔ {b}")
+                            seen_pairs.add(pair)
+                        if _text(l.get("label")) and len(l["label"]) > 10:
+                            warnings.append(f"{lp}.label 偏长（{l['label']}），弧上标签建议 ≤ 8 字")
+
     return errors, warnings
 
 

@@ -132,30 +132,48 @@ code{font-family:var(--mono);font-size:.92em;background:var(--canvas);border:1px
 /* ---------- doc ---------- */
 .doc-shell{max-width:1175px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
 .doc-nav{position:sticky;top:88px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding:26px 8px 48px 0}
-.nav-group{margin:0 0 14px}
-.nav-ch{display:flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:4px;font-size:13.5px;font-weight:500;color:var(--ink)}
+/* 侧栏树：章可独立折叠，节挂在 1px 导轨上 */
+.nav-tools{margin:0 0 10px}
+.nav-filter{width:100%;padding:6px 9px;font-size:12.5px;font-family:inherit;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);outline:none}
+.nav-filter::placeholder{color:var(--faint)}
+.nav-filter:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.nav-tree{list-style:none;margin:0;padding:0}
+.nav-group{margin:0 0 2px}
+.nav-ch-row{display:flex;align-items:center;gap:2px}
+.nav-twisty{width:18px;height:24px;flex:0 0 18px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:0;cursor:pointer;color:var(--faint);border-radius:4px}
+.nav-twisty:hover{color:var(--ink);background:var(--canvas)}
+.nav-twisty .icon{width:13px;height:13px;transition:transform .16s ease}
+.nav-twisty[aria-expanded="true"] .icon{transform:rotate(90deg)}
+.nav-ch{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0;padding:4px 8px 4px 2px;border-radius:4px;font-size:13.5px;line-height:1.5;font-weight:500;color:var(--ink)}
 .nav-ch:hover{background:var(--canvas);text-decoration:none}
+.nav-ch.on-ch{color:var(--brand-ink)}
 .nav-ch .n{font:500 11px var(--mono);color:var(--faint);flex:0 0 auto}
-.nav-ch .t{flex:1;min-width:0}
-.nav-count{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
-.nav-sec{display:block;padding:4px 10px 4px 24px;font-size:13px;color:var(--muted);border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.nav-ch .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-count{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.nav-kids{list-style:none;margin:1px 0 6px;padding:0 0 0 29px;position:relative}
+.nav-kids::before{content:"";position:absolute;left:20px;top:2px;bottom:3px;border-left:1px solid var(--line)}
+.nav-sec{display:block;padding:4px 8px 4px 11px;font-size:13px;line-height:1.5;color:var(--muted);border-left:2px solid transparent;border-radius:0 4px 4px 0}
 .nav-sec:hover{background:var(--canvas);color:var(--ink);text-decoration:none}
 .nav-sec.on{color:var(--brand-ink);border-left-color:var(--brand);background:var(--brand-soft);font-weight:500}
+.nav-sec.hit,.nav-ch.hit{background:var(--brand-soft);color:var(--brand-ink)}
+.nav-empty{padding:4px 8px 4px 11px;font-size:12px;color:var(--faint)}
 .doc-main{min-width:0;padding:32px 0 90px}
 .doc-mobile{display:none}
 .doc-article{max-width:760px}
-.ch-head{margin:0 0 24px}
-.ch-head h1{font-size:32px;line-height:1.25;letter-spacing:-.01em;margin:6px 0 0}
+.ch-head{margin:0 0 26px}
+.ch-head .eyebrow{display:inline-block;padding:3px 9px;border-radius:4px;background:var(--brand-soft);color:var(--brand-ink);letter-spacing:.08em;font-weight:600}
+.ch-head h1{font-size:38px;line-height:1.2;letter-spacing:-.018em;margin:10px 0 0}
 .ch-range{font-size:12.5px;color:var(--muted);margin-top:6px}
-.ch-lead{background:var(--canvas);border-left:2px solid var(--brand);padding:14px 18px;margin:20px 0 16px;font-size:15.5px;line-height:1.75;color:var(--body)}
+.ch-lead{background:var(--canvas);border-left:3px solid var(--brand);padding:14px 18px;margin:20px 0 16px;font-size:15.5px;line-height:1.75;color:var(--body)}
 .ch-lead b{color:var(--ink);font-weight:500}
 .ch-stats{display:flex;gap:0;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-bottom:18px;border-bottom:1px solid var(--line)}
 .ch-tools{margin:-6px 0 18px}
 .ch-tools .btn{font-size:12px;padding:5px 10px}
-.sec{margin:44px 0 0;scroll-margin-top:calc(var(--head-h) + 16px)}
-.sec-head{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.sec-no{font:500 11px var(--mono);color:var(--faint);flex:0 0 auto}
-.sec-title{font-size:20px;line-height:1.45;font-weight:700;color:var(--ink);flex:1;min-width:0}
+/* 节标题：章.节 胶囊 + 22px 标题 + 60px 节间距，一眼分得清章节层级 */
+.sec{margin:60px 0 0;scroll-margin-top:calc(var(--head-h) + 16px)}
+.sec-head{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-no{font:600 11px var(--mono);color:var(--brand-ink);background:var(--brand-soft);padding:2px 6px;border-radius:4px;flex:0 0 auto;letter-spacing:.02em}
+.sec-title{font-size:22px;line-height:1.4;font-weight:700;color:var(--ink);flex:1;min-width:0;letter-spacing:-.008em}
 .ask{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;padding:2px 8px;border-radius:4px;cursor:pointer;line-height:1.6}
 .ask:hover{color:var(--brand-ink);border-color:var(--brand-line);background:var(--brand-soft)}
 .ask.copied{color:var(--ok);border-color:#9fd3ca;background:var(--ok-soft)}
@@ -348,6 +366,44 @@ td{color:var(--body)}
 .tag.app{background:#f1f4f7;color:#5a6673}
 .tag.opt{background:#fff7ed;color:var(--hot);border:1px solid #f0d9c4}
 .tag.hot{background:var(--hot-soft);color:var(--hot)}
+
+/* ---------- graph ---------- */
+.graph-entry{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--brand-ink);background:#fff}
+.graph-entry small{font-size:12px;color:var(--muted);font-weight:400}
+.graph-entry .icon{width:14px;height:14px;color:var(--faint)}
+.graph-entry:hover{border-color:var(--brand-line);background:var(--brand-soft);text-decoration:none}
+.graph-entry:hover .icon{color:var(--brand)}
+.graph-shell{max-width:1175px;margin:0 auto;padding:22px 24px 44px}
+.graph-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.graph-filter{flex:0 1 260px;padding:6px 10px;font-size:13px;font-family:inherit;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);outline:none}
+.graph-filter::placeholder{color:var(--faint)}
+.graph-filter:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.graph-actions{display:flex;gap:8px;flex-wrap:wrap}
+.graph-actions .btn{font-size:12px;padding:5px 10px}
+.graph-stat{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.graph-stage{position:relative;height:min(72vh,760px);margin:14px 0 0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:grab;touch-action:none}
+.graph-stage.dragging{cursor:grabbing}
+.graph-viewport{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
+.graph-edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.graph-edge{fill:none;stroke:var(--line2);stroke-width:1.2;transition:opacity .12s}
+.graph-edge.cross{stroke:var(--brand);stroke-width:1.5;stroke-dasharray:4 3;opacity:.8}
+.graph-edge.labeled{cursor:pointer;pointer-events:stroke}
+.graph-node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;text-align:center;line-height:1.25;color:var(--body);z-index:2;transition:opacity .12s,border-color .12s,background .12s}
+.graph-node.k-root{background:var(--brand);border-color:var(--brand);color:#fff;font-size:14px;font-weight:600}
+.graph-node.k-ch{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink);font-size:13px;font-weight:600}
+.graph-node.k-sec{font-size:12.5px}
+.graph-node.k-card{font-size:12px;color:var(--muted)}
+.graph-node:hover{border-color:var(--brand)}
+.graph-node.dim{opacity:.2}
+.graph-edge.dim{opacity:.13}
+.graph-node.hit{outline:2px solid var(--brand);outline-offset:1px}
+.graph-node.toggled::after{content:"";position:absolute;right:-5px;top:-5px;width:7px;height:7px;border-radius:50%;background:var(--brand);border:1px solid #fff}
+.graph-node .gn-ko{font-size:10.5px;font-weight:600;color:var(--faint);margin-right:4px;font-variant-numeric:tabular-nums}
+.graph-node.k-ch .gn-ko{color:var(--brand-ink);opacity:.65}
+.graph-edge-label{position:absolute;transform:translate(-50%,-50%);padding:1px 7px;border:1px solid var(--brand-line);border-radius:99px;background:#fff;color:var(--brand-ink);font-size:11.5px;font-weight:500;white-space:nowrap;pointer-events:none;z-index:1;transition:opacity .12s}
+.graph-edge-label.dim{opacity:.12}
+.graph-note{font-size:12px;line-height:1.6;color:var(--faint);margin:10px 0 0}
+.graph-empty{padding:60px 0;text-align:center;font-size:13.5px;color:var(--muted)}
 
 /* ---------- cards ---------- */
 .card-toolbar{position:sticky;top:64px;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
@@ -680,6 +736,8 @@ td{color:var(--body)}
   .doc-mobile .now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ch-head h1{font-size:28px}
   .card-toolbar{position:static}
+  .graph-shell{padding:18px 20px 38px}
+  .graph-stage{height:min(64vh,560px)}
 }
 @media (max-width:720px){
   .wrap,.head-in{padding-left:16px;padding-right:16px}
@@ -715,6 +773,11 @@ td{color:var(--body)}
   .ch-head h1{font-size:25px}
   .sec{margin-top:36px}
   .sec-title{font-size:18px}
+  .graph-shell{padding:14px 16px 30px}
+  .graph-filter{flex:1 1 100%}
+  .graph-actions{width:100%}
+  .graph-stat{margin-left:0}
+  .graph-stage{height:min(62vh,460px);touch-action:auto}
   .blocks p,.blocks li{font-size:15.5px}
   .table-wrap{border:0;overflow:visible}
   .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:auto}
@@ -801,6 +864,7 @@ td{color:var(--body)}
     <nav class="view-tabs" role="tablist" aria-label="视图">
       <button class="tab on" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" data-view="home"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layout-dashboard"></use></svg>总览</button>
       <button class="tab" id="tab-doc" role="tab" aria-selected="false" aria-controls="view-doc" data-view="doc"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>讲义</button>
+      <button class="tab" id="tab-graph" role="tab" aria-selected="false" aria-controls="view-graph" data-view="graph"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder-tree"></use></svg>知识图</button>
       <button class="tab" id="tab-card" role="tab" aria-selected="false" aria-controls="view-card" data-view="card"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layers"></use></svg>考点卡片<small id="tabCardCount"></small></button>
       <button class="tab" id="tab-micro" role="tab" aria-selected="false" aria-controls="view-micro" data-view="micro"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-monitor-play"></use></svg>微课<small id="tabMicroCount"></small></button>
     </nav>
@@ -827,6 +891,23 @@ td{color:var(--body)}
         <div class="doc-mobile" id="docMobile"></div>
         <article class="doc-article" id="docBody"></article>
       </div>
+    </div>
+  </section>
+  <section class="view" id="view-graph" role="tabpanel" aria-labelledby="tab-graph" tabindex="-1" hidden>
+    <div class="graph-shell">
+      <div class="graph-bar">
+        <input class="graph-filter" id="graphFilter" type="search" placeholder="搜索知识点，如 HDFS、CAP" aria-label="搜索知识点">
+        <div class="graph-actions">
+          <button class="btn" id="graphReset" type="button">重置视图</button>
+          <button class="btn" id="graphExpand" type="button">全部展开</button>
+          <button class="btn" id="graphCollapse" type="button">全部折叠</button>
+        </div>
+        <span class="graph-stat" id="graphStat"></span>
+      </div>
+      <div class="graph-stage" id="graphStage">
+        <div class="graph-viewport" id="graphViewport"></div>
+      </div>
+      <p class="graph-note" id="graphNote"></p>
     </div>
   </section>
   <section class="view" id="view-card" role="tabpanel" aria-labelledby="tab-card" tabindex="-1" hidden>
@@ -1323,7 +1404,7 @@ function parseRoute(){
     } catch(e){}
   }
   let view = path[0] || 'home';
-  if(['home','doc','card','micro'].indexOf(view) < 0) view = 'home';
+  if(['home','doc','graph','card','micro'].indexOf(view) < 0) view = 'home';
   return {view: view, parts: path.slice(1), q: q};
 }
 function replaceHash(hash){
@@ -1341,6 +1422,7 @@ function renderRoute(force){
   const r = parseRoute();
   if(r.view === 'home'){ showView('home'); renderHome(); return; }
   if(r.view === 'doc'){ showView('doc'); renderDoc(r.parts[0], r.parts[1]); return; }
+  if(r.view === 'graph'){ showView('graph'); renderGraph(); return; }
   if(r.view === 'card'){ showView('card'); applyCardQuery(r.q); renderCards(); return; }
   if(r.view === 'micro'){ showView('micro'); renderMicro(r.parts[0], r.parts[1]); return; }
 }
@@ -1350,7 +1432,7 @@ function showView(name){
   if(changed && current.view === 'doc') rememberDocNow();
   if(changed && name !== 'doc') pendingDocY = null;
   current.view = name;
-  ['home','doc','card','micro'].forEach(function(v){
+  ['home','doc','graph','card','micro'].forEach(function(v){
     const el = document.getElementById('view-' + v);
     if(el) el.hidden = (v !== name);
   });
@@ -1513,6 +1595,7 @@ function renderHome(){
     '<div class="hero-sub">' + sub.map(function(x){ return '<span>' + x + '</span>'; }).join('') +
     '<span><b>' + CH.length + '</b> 章</span><span><b>' + ALL_SECTIONS.length + '</b> 节讲义</span><span><b>' + ALL_CARDS.length + '</b> 张卡</span><span><b>' + LESSONS.length + '</b> 节微课</span></div>' +
     modeChipHTML() +
+    '<a class="graph-entry" href="#/graph">' + iconHTML('folder-tree') + '<span>知识图</span><small>看章节与概念怎么连起来</small>' + iconHTML('arrow-right') + '</a>' +
     '</div></div>' + ex + '</header>' +
     '<div class="home-grid"><div class="home-main">' +
     '<div class="section-label"><h2>' + esc(cnNum(CH.length)) + '章 · 从总览到考点</h2><span>点章进入讲义</span></div>' +
@@ -1524,19 +1607,92 @@ function renderHome(){
 
 /* ---------------- doc ---------------- */
 let spy = null;
+function navOpenKey(){ return 'study.nav.open.' + (D.course || ''); }
+function navOpenLoad(){
+  try {
+    const raw = localStorage.getItem(navOpenKey());
+    const o = raw ? JSON.parse(raw) : null;
+    return (o && typeof o === 'object') ? o : {};
+  } catch(e){ return {}; }
+}
+function navOpenSave(o){
+  try { localStorage.setItem(navOpenKey(), JSON.stringify(o || {})); } catch(e){}
+}
 function docNavHTML(activeCh, activeSec){
-  return CH.map(function(c){
+  const open = navOpenLoad();
+  const groups = CH.map(function(c){
     const done = c.cards.filter(function(k){ return (STATE.mastery[k.id] || 0) === 2; }).length;
-    const open = c.id === activeCh;
-    let html = '<div class="nav-group">' +
-      '<a class="nav-ch" href="#/doc/' + c.id + '"><span class="nav-ico">' + iconHTML(c.icon || 'book-open') + '</span><span class="n">' + pad2(c.num) + '</span><span class="t">' + esc(c.title) + '</span><span class="nav-count">' + done + '/' + c.cards.length + '</span></a>';
-    if(open){
-      html += c.sections.map(function(s){
-        return '<a class="nav-sec' + (s.id === activeSec ? ' on' : '') + '" data-sec="' + esc(s.id) + '" href="#/doc/' + c.id + '/' + s.id + '">' + esc(s.title) + '</a>';
-      }).join('');
-    }
-    return html + '</div>';
+    const isOpen = c.id === activeCh || open[c.id] === true;
+    const kids = (c.sections || []).map(function(s){
+      return '<li><a class="nav-sec' + (s.id === activeSec ? ' on' : '') + '" data-sec="' + esc(s.id) + '" href="#/doc/' + c.id + '/' + s.id + '">' + esc(s.title) + '</a></li>';
+    }).join('');
+    return '<li class="nav-group" data-ch="' + esc(c.id) + '">' +
+      '<div class="nav-ch-row">' +
+        '<button class="nav-twisty" type="button" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-label="展开第 ' + c.num + ' 章的节" data-ch="' + esc(c.id) + '">' + iconHTML('chevron-right') + '</button>' +
+        '<a class="nav-ch' + (c.id === activeCh ? ' on-ch' : '') + '" href="#/doc/' + c.id + '"><span class="n">' + pad2(c.num) + '</span><span class="t">' + esc(c.title) + '</span><span class="nav-count">' + done + '/' + c.cards.length + '</span></a>' +
+      '</div>' +
+      '<ul class="nav-kids"' + (isOpen ? '' : ' hidden') + '>' + (kids || '<li class="nav-empty">本章暂无小节</li>') + '</ul>' +
+    '</li>';
   }).join('');
+  return '<div class="nav-tools"><input class="nav-filter" id="navFilter" type="search" placeholder="筛选章节 / 小节" aria-label="筛选章节小节"></div>' +
+    '<ul class="nav-tree">' + groups + '</ul>';
+}
+function applyNavFilter(q){
+  const nav = $('#docNav');
+  if(!nav) return;
+  const ql = (q || '').trim().toLowerCase();
+  const open = navOpenLoad();
+  $$('.nav-group', nav).forEach(function(g){
+    const chId = g.getAttribute('data-ch');
+    const kids = $('.nav-kids', g);
+    const twisty = $('.nav-twisty', g);
+    const chA = $('.nav-ch', g);
+    const chHit = !!ql && !!chA && chA.textContent.toLowerCase().indexOf(ql) >= 0;
+    let secHitAny = false;
+    $$('.nav-sec', g).forEach(function(a){
+      const secHit = !!ql && a.textContent.toLowerCase().indexOf(ql) >= 0;
+      a.classList.toggle('hit', secHit);
+      const show = !ql || chHit || secHit;
+      a.parentNode.hidden = !show;
+      if(secHit) secHitAny = true;
+    });
+    if(chA) chA.classList.toggle('hit', chHit);
+    g.hidden = !!ql && !chHit && !secHitAny;
+    if(kids && twisty){
+      const wantOpen = ql ? (chHit || secHitAny) : (chId === currentDocCh || open[chId] === true);
+      kids.hidden = !wantOpen;
+      twisty.setAttribute('aria-expanded', wantOpen ? 'true' : 'false');
+    }
+  });
+}
+function bindNav(){
+  const nav = $('#docNav');
+  if(!nav || nav.getAttribute('data-bound')) return;
+  nav.setAttribute('data-bound', '1');
+  nav.addEventListener('click', function(e){
+    const btn = e.target.closest ? e.target.closest('.nav-twisty') : null;
+    if(!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const chId = btn.getAttribute('data-ch');
+    const group = btn.closest('.nav-group');
+    const kids = group ? $('.nav-kids', group) : null;
+    if(!kids) return;
+    const next = kids.hasAttribute('hidden');
+    if(next) kids.removeAttribute('hidden');
+    else kids.setAttribute('hidden', '');
+    btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    const st = navOpenLoad();
+    st[chId] = next;
+    navOpenSave(st);
+  });
+  const input = $('#navFilter', nav);
+  if(input){
+    input.addEventListener('input', function(){ applyNavFilter(input.value); });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ input.value = ''; applyNavFilter(''); input.blur(); }
+    });
+  }
 }
 function docMobileHTML(ch){
   const opts = CH.map(function(c){
@@ -2892,7 +3048,7 @@ function sectionHTML(ch, s, i){
     });
   }
   let html = '<section class="sec" id="' + esc(s.id) + '" data-sec="' + esc(s.id) + '">';
-  html += '<div class="sec-head"><span class="sec-no">' + pad2(i + 1) + '</span><h2 class="sec-title">' + esc(s.title) + '</h2>' +
+  html += '<div class="sec-head"><span class="sec-no">' + ch.num + '.' + (i + 1) + '</span><h2 class="sec-title">' + esc(s.title) + '</h2>' +
     '<button class="ask" type="button" data-ask="' + esc(s.id) + '">' + iconHTML('sparkles') + '问 AI</button></div>';
   if(s.summary) html += '<div class="sec-summary">' + md(s.summary) + '</div>';
   html += '<div class="blocks">' + primaryBlocks.map(blockHTML).join('');
@@ -2948,6 +3104,7 @@ function renderDoc(chId, secId){
   const nav = $('#docNav');
   const body = $('#docBody');
   if(nav) nav.innerHTML = docNavHTML(ch.id, secId);
+  bindNav();
   const mob = $('#docMobile');
   if(mob) mob.innerHTML = docMobileHTML(ch);
   if(body){
@@ -3069,6 +3226,397 @@ function closeLightbox(){
   const img = $('#lbImg');
   if(lb) lb.hidden = true;
   if(img) img.removeAttribute('src');
+}
+
+/* ---------------- 知识图：径向思维导图 ---------------- */
+let GRAPH_STATE = null;
+let GRAPH_VIEW = {scale: 1, x: 0, y: 0, ready: false};
+let GRAPH_DRAG = null;
+let GRAPH_SUPPRESS_CLICK = false;
+let GRAPH_HOVER = null;
+const GRAPH_FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+
+function graphCollapsedSet(){
+  try {
+    const raw = localStorage.getItem('study.graph.collapsed.' + (D.course || ''));
+    const a = raw ? JSON.parse(raw) : null;
+    return new Set(Array.isArray(a) ? a : []);
+  } catch(e){ return new Set(); }
+}
+function graphCollapsedSave(set){
+  try { localStorage.setItem('study.graph.collapsed.' + (D.course || ''), JSON.stringify(Array.from(set))); } catch(e){}
+}
+function graphCut(s, n){
+  s = String(s == null ? '' : s).trim();
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+function graphModel(){
+  const g = (D.graph && typeof D.graph === 'object') ? D.graph : {};
+  const wantDepth = g.depth === 3 ? 3 : 2;
+  const collapsed = graphCollapsedSet();
+  const nodes = [], kids = {};
+  nodes.push({id: '__root', label: graphCut(g.root || D.course || '课程', 14), kind: 'root', depth: 0, p: null});
+  CH.forEach(function(c){
+    const secs = c.sections || [];
+    nodes.push({id: c.id, label: graphCut(c.title, 10), kind: 'ch', depth: 1, p: '__root',
+      num: c.num, full: c.title, chId: c.id, hasKids: secs.length > 0});
+    (kids['__root'] = kids['__root'] || []).push(c.id);
+    if(collapsed.has(c.id)) return;
+    secs.forEach(function(s){
+      const cids = s.cardIds || [];
+      nodes.push({id: s.id, label: graphCut(s.title, 11), kind: 'sec', depth: 2, p: c.id,
+        full: s.title, sec: s.id, chId: c.id, hasKids: wantDepth === 3 && cids.length > 0});
+      (kids[c.id] = kids[c.id] || []).push(s.id);
+      if(wantDepth !== 3 || collapsed.has(s.id)) return;
+      cids.forEach(function(cid){
+        const k = CARD_BY_ID[cid];
+        if(!k) return;
+        const nid = 'card:' + cid;
+        nodes.push({id: nid, label: graphCut(k.q, 10), kind: 'card', depth: 3, p: s.id,
+          full: k.q, card: cid, sec: s.id, chId: c.id});
+        (kids[s.id] = kids[s.id] || []).push(nid);
+      });
+    });
+  });
+  const visible = new Set();
+  (function walk(id){
+    if(visible.has(id)) return;
+    visible.add(id);
+    (kids[id] || []).forEach(walk);
+  })('__root');
+  const links = (Array.isArray(g.links) ? g.links : []).filter(function(l){
+    return l && typeof l === 'object' && l.from !== l.to && visible.has(l.from) && visible.has(l.to);
+  });
+  return {nodes: nodes.filter(function(n){ return visible.has(n.id); }), kids: kids, links: links, g: g, depth: wantDepth};
+}
+function graphMeasure(n){
+  const c = mapCtx();
+  const fs = n.kind === 'root' ? 14 : n.kind === 'ch' ? 13 : n.kind === 'sec' ? 12.5 : 12;
+  const fw = (n.kind === 'root' || n.kind === 'ch') ? 600 : 400;
+  c.font = fw + ' ' + fs + 'px ' + GRAPH_FONT;
+  const textW = Math.ceil(c.measureText(n.label).width);
+  const extra = n.kind === 'ch' && n.num ? 22 : 0;
+  const minW = n.kind === 'root' ? 116 : n.kind === 'ch' ? 100 : 80;
+  const maxW = n.kind === 'root' ? 210 : n.kind === 'ch' ? 168 : 132;
+  const baseH = n.kind === 'root' ? 40 : n.kind === 'ch' ? 32 : 27;
+  n._w = Math.min(maxW, Math.max(minW, textW + extra + 20));
+  const inner = Math.max(40, n._w - extra - 18);
+  const lines = Math.max(1, Math.ceil(textW / inner));
+  n._h = baseH + (lines - 1) * Math.round(fs * 1.32);
+}
+function layoutGraph(model){
+  const nodes = model.nodes, byId = {};
+  nodes.forEach(function(n){ byId[n.id] = n; n._kids = model.kids[n.id] || []; graphMeasure(n); n._x = 0; n._y = 0; });
+  const chs = nodes.filter(function(n){ return n.kind === 'ch'; });
+  const N = Math.max(chs.length, 1);
+  const maxSecs = chs.reduce(function(m, c){ return Math.max(m, c._kids.length); }, 1);
+  const R1 = 178;
+  const R2 = Math.max(340, 300 + maxSecs * 16);
+  const R3 = R2 + 190;
+  chs.forEach(function(ch, i){
+    const a = -Math.PI / 2 + i * 2 * Math.PI / N;
+    ch._a = a;
+    ch._x = Math.cos(a) * R1;
+    ch._y = Math.sin(a) * R1;
+  });
+  chs.forEach(function(ch){
+    const secs = ch._kids.map(function(id){ return byId[id]; }).filter(Boolean);
+    if(!secs.length) return;
+    const half = secs.length === 1 ? 0 : Math.min((2 * Math.PI / N) * 0.46, secs.length * 0.16);
+    // 相邻节错开半径，密集时不会挤成一条线（奇数位近、偶数位远）
+    const bandA = R2, bandB = R2 + 64;
+    secs.forEach(function(s, j){
+      const a = secs.length === 1 ? ch._a : ch._a - half + (2 * half) * (j / (secs.length - 1));
+      const r = (secs.length > 4 && j % 2 === 1) ? bandB : bandA;
+      s._a = a;
+      s._x = Math.cos(a) * r;
+      s._y = Math.sin(a) * r;
+    });
+    secs.forEach(function(s){
+      const cs = s._kids.map(function(id){ return byId[id]; }).filter(Boolean);
+      if(!cs.length) return;
+      const half2 = cs.length === 1 ? 0 : Math.min(0.17, cs.length * 0.05);
+      const r0 = Math.sqrt(s._x * s._x + s._y * s._y) + 96;
+      cs.forEach(function(k, j){
+        const a = cs.length === 1 ? s._a : s._a - half2 + (2 * half2) * (j / (cs.length - 1));
+        k._a = a;
+        k._x = Math.cos(a) * r0;
+        k._y = Math.sin(a) * r0;
+      });
+    });
+  });
+  // 半径错开还不够：再按矩形碰撞把同环上挤住的节点推开，保住"大致径向"的观感
+  (function relax(){
+    const loose = nodes.filter(function(n){ return n.kind === 'sec' || n.kind === 'card'; });
+    for(let pass = 0; pass < 5; pass++){
+      for(let i = 0; i < loose.length; i++){
+        for(let j = i + 1; j < loose.length; j++){
+          const a = loose[i], b = loose[j];
+          const dx = b._x - a._x, dy = b._y - a._y;
+          const ox = (a._w + b._w) / 2 + 8 - Math.abs(dx);
+          const oy = (a._h + b._h) / 2 + 6 - Math.abs(dy);
+          if(ox <= 0 || oy <= 0) continue;
+          if(ox < oy){
+            const sign = dx === 0 ? (j % 2 ? 1 : -1) : (dx > 0 ? 1 : -1);
+            b._x += sign * ox / 2;
+            a._x -= sign * ox / 2;
+          } else {
+            const sign = dy === 0 ? (j % 2 ? 1 : -1) : (dy > 0 ? 1 : -1);
+            b._y += sign * oy / 2;
+            a._y -= sign * oy / 2;
+          }
+        }
+      }
+    }
+  })();
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  nodes.forEach(function(n){
+    minX = Math.min(minX, n._x - n._w / 2); maxX = Math.max(maxX, n._x + n._w / 2);
+    minY = Math.min(minY, n._y - n._h / 2); maxY = Math.max(maxY, n._y + n._h / 2);
+  });
+  const pad = 28;
+  nodes.forEach(function(n){
+    n._x = n._x - minX + pad;
+    n._y = n._y - minY + pad;
+  });
+  return {nodes: nodes, byId: byId, width: (maxX - minX) + pad * 2, height: (maxY - minY) + pad * 2, links: model.links};
+}
+function graphEdgeGeom(a, b, cross){
+  const x1 = a._x, y1 = a._y, x2 = b._x, y2 = b._y;
+  if(!cross) return {d: 'M' + r1(x1) + ' ' + r1(y1) + 'L' + r1(x2) + ' ' + r1(y2), mx: (x1 + x2) / 2, my: (y1 + y2) / 2};
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const bend = Math.min(150, len * 0.3);
+  const cx = (x1 + x2) / 2 + nx * bend;
+  const cy = (y1 + y2) / 2 + ny * bend;
+  return {
+    d: 'M' + r1(x1) + ' ' + r1(y1) + 'Q' + r1(cx) + ' ' + r1(cy) + ' ' + r1(x2) + ' ' + r1(y2),
+    mx: 0.40 * x1 + 0.465 * cx + 0.135 * x2,
+    my: 0.40 * y1 + 0.465 * cy + 0.135 * y2
+  };
+}
+function renderGraph(keepView){
+  const host = $('#graphViewport');
+  if(!host) return;
+  bindGraph();
+  bindGraphTools();
+  if(!CH.length){ host.innerHTML = ''; return; }
+  const model = graphModel();
+  const L = layoutGraph(model);
+  GRAPH_STATE = L;
+  const collapsed = graphCollapsedSet();
+  const parts = [], labelParts = [];
+  L.nodes.forEach(function(n){
+    (n._kids || []).forEach(function(kid){
+      const b = L.byId[kid];
+      if(!b) return;
+      const g = graphEdgeGeom(n, b, false);
+      parts.push('<path class="graph-edge" data-from="' + esc(n.id) + '" data-to="' + esc(b.id) + '" d="' + g.d + '"/>');
+    });
+  });
+  L.links.forEach(function(l){
+    const a = L.byId[l.from], b = L.byId[l.to];
+    if(!a || !b) return;
+    const g = graphEdgeGeom(a, b, true);
+    parts.push('<path class="graph-edge cross" data-from="' + esc(l.from) + '" data-to="' + esc(l.to) + '" d="' + g.d + '"/>');
+    if(l.label) labelParts.push('<span class="graph-edge-label" data-link="' + esc(l.from) + '>' + esc(l.to) +
+      '" style="left:' + r1(g.mx) + 'px;top:' + r1(g.my) + 'px">' + esc(l.label) + '</span>');
+  });
+  let html = '<svg class="graph-edges" width="' + Math.ceil(L.width) + '" height="' + Math.ceil(L.height) + '" aria-hidden="true">' + parts.join('') + '</svg>';
+  L.nodes.forEach(function(n){
+    const closer = n.kind === 'ch' && collapsed.has(n.id);
+    html += '<div class="graph-node k-' + n.kind + (closer ? ' toggled' : '') + '" role="button" tabindex="0"' +
+      ' data-id="' + esc(n.id) + '" data-kind="' + n.kind + '" data-label="' + esc(n.full || n.label) + '"' +
+      ' style="left:' + r1(n._x) + 'px;top:' + r1(n._y) + 'px;width:' + n._w + 'px;height:' + n._h + 'px"' +
+      ' title="' + esc(n.full || n.label) + '">' +
+      (n.kind === 'ch' && n.num ? '<span class="gn-ko">' + pad2(n.num) + '</span>' : '') + esc(n.label) + '</div>';
+  });
+  host.innerHTML = html + labelParts.join('');
+  GRAPH_HOVER = null;
+  const stat = $('#graphStat');
+  if(stat) stat.textContent = L.nodes.length + ' 个节点 · ' + L.links.length + ' 条关联';
+  const note = $('#graphNote');
+  if(note){
+    note.textContent = '拖拽平移、滚轮缩放；点章名折叠或展开，点小节进讲义。' +
+      (L.links.length ? '' : '当前没有跨章关联——在 study.data.json 的 graph.links 里补 {from,to,label} 就会出现弧线。');
+  }
+  if(keepView && GRAPH_VIEW.ready) applyGraphView();
+  else fitGraph();
+}
+function applyGraphView(){
+  const vp = $('#graphViewport');
+  if(!vp) return;
+  vp.style.transform = 'translate(' + r1(GRAPH_VIEW.x) + 'px,' + r1(GRAPH_VIEW.y) + 'px) scale(' + GRAPH_VIEW.scale.toFixed(3) + ')';
+}
+function fitGraph(){
+  const stage = $('#graphStage');
+  if(!stage || !GRAPH_STATE) return;
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const pad = 42;
+  const raw = Math.min((sw - pad * 2) / GRAPH_STATE.width, (sh - pad * 2) / GRAPH_STATE.height);
+  GRAPH_VIEW.scale = Math.max(0.36, Math.min(1.15, raw));
+  GRAPH_VIEW.x = -GRAPH_STATE.width * GRAPH_VIEW.scale / 2;
+  GRAPH_VIEW.y = -GRAPH_STATE.height * GRAPH_VIEW.scale / 2;
+  GRAPH_VIEW.ready = true;
+  applyGraphView();
+}
+function graphFocus(id){
+  if(GRAPH_HOVER === id) return;
+  GRAPH_HOVER = id;
+  const vp = $('#graphViewport');
+  const L = GRAPH_STATE;
+  if(!vp || !L) return;
+  if(!id){
+    $$('.graph-node', vp).forEach(function(el){ el.classList.remove('dim'); });
+    $$('.graph-edge', vp).forEach(function(el){ el.classList.remove('dim'); });
+    $$('.graph-edge-label', vp).forEach(function(el){ el.classList.remove('dim'); });
+    return;
+  }
+  const keep = new Set([id]);
+  const n = L.byId[id];
+  if(n){
+    (n._kids || []).forEach(function(k){ keep.add(k); });
+    if(n.p) keep.add(n.p);
+  }
+  L.links.forEach(function(l){
+    if(l.from === id) keep.add(l.to);
+    if(l.to === id) keep.add(l.from);
+  });
+  $$('.graph-node', vp).forEach(function(el){
+    el.classList.toggle('dim', !keep.has(el.getAttribute('data-id')));
+  });
+  $$('.graph-edge', vp).forEach(function(el){
+    const f = el.getAttribute('data-from'), t = el.getAttribute('data-to');
+    const related = (f === id || t === id) && keep.has(f) && keep.has(t);
+    el.classList.toggle('dim', !related);
+  });
+  $$('.graph-edge-label', vp).forEach(function(el){
+    const pair = (el.getAttribute('data-link') || '').split('>');
+    el.classList.toggle('dim', !(pair[0] === id || pair[1] === id));
+  });
+}
+function graphCenterOn(id){
+  const L = GRAPH_STATE;
+  if(!L) return;
+  const n = L.byId[id];
+  if(!n) return;
+  GRAPH_VIEW.x = -n._x * GRAPH_VIEW.scale;
+  GRAPH_VIEW.y = -n._y * GRAPH_VIEW.scale;
+  applyGraphView();
+}
+function graphSearch(q){
+  const vp = $('#graphViewport');
+  if(!vp) return;
+  const ql = (q || '').trim().toLowerCase();
+  $$('.graph-node', vp).forEach(function(el){
+    const hit = !!ql && (el.getAttribute('data-label') || '').toLowerCase().indexOf(ql) >= 0;
+    el.classList.toggle('hit', hit);
+  });
+  if(!ql){ graphFocus(null); return; }
+  const first = $$('.graph-node.hit', vp)[0];
+  if(first) graphCenterOn(first.getAttribute('data-id'));
+}
+function toggleGraphCollapse(chId){
+  const set = graphCollapsedSet();
+  if(set.has(chId)) set.delete(chId);
+  else set.add(chId);
+  graphCollapsedSave(set);
+  renderGraph(true);
+}
+function bindGraph(){
+  const stage = $('#graphStage');
+  if(!stage || stage.getAttribute('data-bound')) return;
+  stage.setAttribute('data-bound', '1');
+  stage.addEventListener('mouseover', function(e){
+    const el = e.target.closest ? e.target.closest('.graph-node') : null;
+    graphFocus(el ? el.getAttribute('data-id') : null);
+  });
+  stage.addEventListener('mouseleave', function(){ graphFocus(null); });
+  stage.addEventListener('click', function(e){
+    if(GRAPH_SUPPRESS_CLICK){ GRAPH_SUPPRESS_CLICK = false; return; }
+    const el = e.target.closest ? e.target.closest('.graph-node') : null;
+    if(!el) return;
+    const kind = el.getAttribute('data-kind');
+    const id = el.getAttribute('data-id');
+    if(kind === 'ch'){ toggleGraphCollapse(id); return; }
+    if(kind === 'root'){ fitGraph(); return; }
+    const n = GRAPH_STATE && GRAPH_STATE.byId[id];
+    if(n && n.sec) navigate('#/doc/' + n.chId + '/' + n.sec);
+  });
+  stage.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest ? e.target.closest('.graph-node') : null;
+    if(!el) return;
+    e.preventDefault();
+    el.click();
+  });
+  stage.addEventListener('pointerdown', function(e){
+    if(e.target.closest && e.target.closest('.graph-node')) return;
+    GRAPH_DRAG = {sx: e.clientX, sy: e.clientY, ox: GRAPH_VIEW.x, oy: GRAPH_VIEW.y, moved: false};
+    stage.classList.add('dragging');
+    if(stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', function(e){
+    if(!GRAPH_DRAG) return;
+    const dx = e.clientX - GRAPH_DRAG.sx, dy = e.clientY - GRAPH_DRAG.sy;
+    if(Math.abs(dx) + Math.abs(dy) > 3) GRAPH_DRAG.moved = true;
+    GRAPH_VIEW.x = GRAPH_DRAG.ox + dx;
+    GRAPH_VIEW.y = GRAPH_DRAG.oy + dy;
+    applyGraphView();
+  });
+  function endDrag(){
+    if(!GRAPH_DRAG) return;
+    if(GRAPH_DRAG.moved) GRAPH_SUPPRESS_CLICK = true;
+    GRAPH_DRAG = null;
+    stage.classList.remove('dragging');
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('wheel', function(e){
+    if(!GRAPH_STATE) return;
+    e.preventDefault();
+    const rect = stage.getBoundingClientRect();
+    const px = e.clientX - rect.left - rect.width / 2;
+    const py = e.clientY - rect.top - rect.height / 2;
+    const old = GRAPH_VIEW.scale;
+    const next = Math.max(0.35, Math.min(1.8, old * (e.deltaY > 0 ? 0.9 : 1.1)));
+    GRAPH_VIEW.x = px - (px - GRAPH_VIEW.x) * (next / old);
+    GRAPH_VIEW.y = py - (py - GRAPH_VIEW.y) * (next / old);
+    GRAPH_VIEW.scale = next;
+    applyGraphView();
+  }, {passive: false});
+}
+function bindGraphTools(){
+  const reset = $('#graphReset');
+  if(reset && !reset.getAttribute('data-bound')){
+    reset.setAttribute('data-bound', '1');
+    reset.addEventListener('click', function(){ fitGraph(); });
+  }
+  const ex = $('#graphExpand');
+  if(ex && !ex.getAttribute('data-bound')){
+    ex.setAttribute('data-bound', '1');
+    ex.addEventListener('click', function(){ graphCollapsedSave(new Set()); renderGraph(true); });
+  }
+  const co = $('#graphCollapse');
+  if(co && !co.getAttribute('data-bound')){
+    co.setAttribute('data-bound', '1');
+    co.addEventListener('click', function(){
+      graphCollapsedSave(new Set(CH.map(function(c){ return c.id; })));
+      renderGraph(true);
+    });
+  }
+  const f = $('#graphFilter');
+  if(f && !f.getAttribute('data-bound')){
+    f.setAttribute('data-bound', '1');
+    f.addEventListener('input', function(){ graphSearch(f.value); });
+    f.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ f.value = ''; graphSearch(''); f.blur(); return; }
+      if(e.key !== 'Enter') return;
+      const first = $$('.graph-node.hit', $('#graphViewport'))[0];
+      if(first) graphCenterOn(first.getAttribute('data-id'));
+    });
+  }
 }
 
 /* ---------------- cards ---------------- */
