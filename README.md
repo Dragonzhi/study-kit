@@ -77,6 +77,7 @@ study-kit/
 │   ├── templates.md            三份学习文件 + 考前推进表的模板
 │   ├── materials.md            材料消化与讲义生成流程
 │   ├── landscape.md            同类学习工具的选型决策表
+│   ├── graph-libs.md           知识图图形库选型（布局内核 d3-hierarchy）
 │   ├── data-model.md           复习页数据契约（讲义/卡片/微课）
 │   ├── design.md               复习页视觉规范（版心/字号/色板/组件）
 │   ├── icons.md                UI 图标来源、sprite 与维护
@@ -84,10 +85,12 @@ study-kit/
 │   └── source-rules.md         出处格式与课件-笔记口径冲突
 ├── templates/
 │   ├── icons.json              图标清单（Lucide）
-│   └── study.html              五视图单文件模板（v3，含 sprite）
+│   ├── vendor/                 第三方库原样落盘（manifest + 许可 + js）
+│   └── study.html              五视图单文件模板（v3，含 sprite 与 vendor 区块）
 ├── scripts/
 │   ├── check.py                校验 study.data.json
 │   ├── icons.py                生成/校验图标 sprite
+│   ├── vendor.py               生成/校验第三方库内联区块
 │   └── build.py                JSON 注入模板，产出 HTML
 ├── examples/
 │   └── sample.data.json        最小可运行样例
