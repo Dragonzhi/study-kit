@@ -1,0 +1,17 @@
+{
+  "note": "第三方库一律原样落盘，由 scripts/vendor.py 维护。不要手改本目录里的 js，也不要手改 study.html 的 vendor 标记区。取用理由与备选方案见 references/graph-libs.md。",
+  "packages": {
+    "d3-hierarchy": {
+      "version": "3.1.2",
+      "license": "ISC",
+      "licenseFile": "LICENSE.d3",
+      "file": "d3-hierarchy.min.js",
+      "bytes": 14828,
+      "sha256": "a8771380454be89ec5ffe9a6396ba7c247081e348ae740dc9cb9629abd4c0e43",
+      "tarballSha512": "FX/9frcub54beBdugHjDCdikxThEqjnR93Qt7PvQTOHxyiNCAlvMrHhclk3cD5VeAaq9fxmfRp+CnWw9rEMBuA==",
+      "source": "https://registry.npmjs.org/d3-hierarchy/-/d3-hierarchy-3.1.2.tgz 里的 dist/d3-hierarchy.min.js",
+      "global": "d3",
+      "usedFor": "知识图的径向树布局：d3.hierarchy 建树 + d3.tree 的 separation 按节点宽度分配角度"
+    }
+  }
+}

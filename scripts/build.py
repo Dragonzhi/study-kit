@@ -32,6 +32,9 @@ def build(data_path: Path, out_path: Path, template_path: Path) -> dict:
     html = template_path.read_text(encoding="utf-8")
     if "__STUDY_DATA__" not in html:
         raise ValueError("模板缺少 __STUDY_DATA__ 占位符")
+    for marker in ("<!-- vendor:start -->", "<!-- vendor:end -->"):
+        if marker not in html:
+            raise ValueError("模板缺少 vendor 区块（%s），先跑 python scripts/vendor.py --update" % marker)
     html = html.replace("__STUDY_DATA__", payload)
     html = html.replace("__STUDY_TITLE__", title.replace("<", "&lt;"))
 
