@@ -2,11 +2,11 @@
 
 ## d3-hierarchy
 
-The radial mind-map layout embedded in `templates/study.html` (`<!-- vendor:start -->` 区块) is **d3-hierarchy** (<https://d3js.org/d3-hierarchy>), released under the ISC License. Copyright 2010-2021 Mike Bostock. The unmodified distribution file lives in `templates/vendor/d3-hierarchy.min.js` with its full license text next to it.
+The radial mind-map layout embedded in `optional/page/templates/study.html` (`<!-- vendor:start -->` 区块) is **d3-hierarchy** (<https://d3js.org/d3-hierarchy>), released under the ISC License. Copyright 2010-2021 Mike Bostock. The unmodified distribution file lives in `optional/page/templates/vendor/d3-hierarchy.min.js` with its full license text next to it.
 
 ## Lucide
 
-The UI icons embedded in `templates/study.html` are from **Lucide** (<https://lucide.dev>), released under the ISC License.
+The UI icons embedded in `optional/page/templates/study.html` are from **Lucide** (<https://lucide.dev>), released under the ISC License.
 
 Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
 
